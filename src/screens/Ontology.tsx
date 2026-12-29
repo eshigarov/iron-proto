@@ -21,7 +21,16 @@ export default function OntologyScreen() {
     RELS.forEach((r) => { m.set(r.s, (m.get(r.s) ?? 0) + 1); m.set(r.t, (m.get(r.t) ?? 0) + 1); });
     return m;
   }, []);
-  const nodes = useMemo(() => CLASSES.map((c) => ({ id: c.id, label: c.label, lane: c.lane, weight: Math.min(6, 1 + (degree.get(c.id) ?? 0)) })), [degree]);
+  const nodes = useMemo(() => [
+    ...CLASSES.map((c) => ({ id: c.id, label: c.label, lane: c.lane, weight: Math.min(6, 1 + (degree.get(c.id) ?? 0)) })),
+    ...GROUPS.map((g) => ({ id: g.id, label: g.label, lane: 11, weight: 2 })),
+  ], [degree]);
+  const taxLinks = useMemo(() => {
+    const out: { s: string; t: string; rel: string }[] = [];
+    GROUPS.forEach((g) => { if (g.parent) out.push({ s: g.parent, t: g.id, rel: 'is-a' }); });
+    Object.entries(IS_A).forEach(([c, par]) => out.push({ s: par, t: c, rel: 'is-a' }));
+    return out;
+  }, []);
   const links = useMemo(() => RELS.map((r) => ({ s: r.s, t: r.t, rel: r.rel })), []);
   const byId = useMemo(() => new Map(CLASSES.map((c) => [c.id, c])), []);
   const cur = sel ? byId.get(sel) ?? null : null;
@@ -62,7 +71,7 @@ export default function OntologyScreen() {
             {!tab && view === 'map' && <OntologyMap classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} chain={[1, 2, 3, 4, 5, 6, 7]} support={[8, 9, 10, 11]} core={[0]} />}
             {!tab && view === 'tree' && <OntologyClassTree classes={CLASSES} groups={GROUPS} isA={IS_A} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
-            {!tab && view === '3d' && <Ontology3D nodes={nodes} links={links} lanes={LANES} sel={sel} onSelect={setSel} />}
+            {!tab && view === '3d' && <Ontology3D nodes={nodes} links={taxLinks} rels={links} rootId="entity" lanes={LANES} sel={sel} onSelect={(id) => { if (!id || id === 'entity' || IS_A[id]) setSel(id); }} />}
             {tab === 'std' && (
               <div>
                 <div className="card pad" style={{ marginBottom: 12 }}>

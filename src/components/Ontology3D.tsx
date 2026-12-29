@@ -8,7 +8,9 @@ const LANE_COL = ["#8a8175", "#5b9dff", "#a78bfa", "#f2a93b", "#22d3ee", "#ef535
 type Pt = { id: string; x: number; y: number; z: number; d: number };
 type Q = { x: number; y: number; z: number; s: number; r: number };
 
-export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]; links: L[]; lanes?: string[]; sel: string | null; onSelect: (id: string | null) => void }) {
+export default function Ontology3D({ nodes, links, rels = [], rootId: rootProp, sel, onSelect }: {
+  nodes: N[]; links: L[]; rels?: L[]; rootId?: string; lanes?: string[]; sel: string | null; onSelect: (id: string | null) => void;
+}) {
   const cv = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const yaw = useRef(0.55), pitch = useRef(0.5), zoom = useRef(1), auto = useRef(true);
@@ -42,7 +44,7 @@ export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]
       comps.push(q);
     }
     comps.sort((a, b) => b.length - a.length);
-    const root = (comps[0] ?? [nodes[0]?.id]).reduce((best, id) => ((degree.get(id) ?? 0) > (degree.get(best) ?? 0) ? id : best), comps[0][0]);
+    const root = rootProp && ids.has(rootProp) ? rootProp : (comps[0] ?? [nodes[0]?.id]).reduce((best, id) => ((degree.get(id) ?? 0) > (degree.get(best) ?? 0) ? id : best), comps[0][0]);
     const d = new Map<string, number>([[root, 0]]);
     const par = new Map<string, string | null>([[root, null]]);
     const order = [root];
@@ -155,13 +157,12 @@ export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]
     if (active) {
       near.add(active);
       links.forEach((l) => { if (l.s === active) near.add(l.t); if (l.t === active) near.add(l.s); });
+      rels.forEach((l) => { if (l.s === active) near.add(l.t); if (l.t === active) near.add(l.s); });
     }
     const byId = new Map(list.map((it) => [it.n.id, it.q]));
 
-    // рёбра: дерево — сплошные, перекрёстные — пунктир с дугой
-    links.forEach((l, i) => {
-      const isTree = treeEdges.has(i);
-      if (!showAll.current && !isTree) return;
+    // рёбра: таксономия (is-a) — сплошные, смысловые связи — пунктир с дугой
+    const edge = (l: L, isTree: boolean) => {
       const a = byId.get(l.s), b = byId.get(l.t);
       if (!a || !b) return;
       const on = !!active && (l.s === active || l.t === active);
@@ -182,7 +183,9 @@ export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]
       g.stroke();
       g.setLineDash([]);
       g.globalAlpha = 1;
-    });
+    };
+    links.forEach((l) => edge(l, true));
+    if (showAll.current) rels.forEach((l) => edge(l, false));
 
     // узлы: дальние раньше
     proj.current = [];
@@ -296,7 +299,7 @@ export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <button className="btn btn-ghost btn-xs" onClick={() => { yaw.current = 0.55; pitch.current = 0.5; zoom.current = 1; draw(); }}>сбросить вид</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { showAll.current = !showAll.current; setUi((u) => ({ ...u, all: showAll.current })); draw(); }}>связи: {ui.all ? "все · " + links.length : "дерево · " + treeEdges.size}</button>
+        <button className="btn btn-ghost btn-xs" onClick={() => { showAll.current = !showAll.current; setUi((u) => ({ ...u, all: showAll.current })); draw(); }}>связи: {ui.all ? "все · " + rels.length : "дерево · " + links.length}</button>
         <button className="btn btn-ghost btn-xs" onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}>подписи: {ui.labels ? "все" : "при наведении"}</button>
         <button className="btn btn-ghost btn-xs" onClick={() => { auto.current = !auto.current; setUi((u) => ({ ...u, auto: auto.current })); }}>вращение: {ui.auto ? "авто" : "выкл"}</button>
         <span className="small muted ml-auto">корень: {nodes.find((n) => n.id === rootId)?.label ?? "—"}</span>
