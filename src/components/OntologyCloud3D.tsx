@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { relKind, type RelKind } from "../data/ontology";
+import { Pill, IconBtn, SoftBtn } from "./controls";
 
 type C = { id: string; label: string; lane: number; std?: string; note?: string };
 type G = { id: string; label: string; parent: string | null; std: string; note?: string };
@@ -300,21 +301,14 @@ export default function OntologyCloud3D({ classes, groups, isA, rels, sel, onSel
         <canvas ref={cv} style={{ display: "block" }} />
         <div onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
           style={{ position: "absolute", top: 10, left: 10, right: 10, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
-            <button type="button" className="btn btn-ghost btn-xs" title="вращать" aria-label="play"
-              onClick={() => autoOn(true)}
-              style={{ padding: "2px 7px", lineHeight: 1.1, background: ui.auto ? "#ff5a1f" : "transparent", color: ui.auto ? "#140800" : "#57534c" }}>▶</button>
-            <button type="button" className="btn btn-ghost btn-xs" title="пауза (или клик по полю)" aria-label="pause"
-              onClick={() => autoOn(false)}
-              style={{ padding: "2px 7px", lineHeight: 1.1, background: !ui.auto ? "#ff5a1f" : "transparent", color: !ui.auto ? "#140800" : "#57534c" }}>⏸</button>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
-            <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view"
-              onClick={() => { yaw.current = 0.6; pitch.current = 0.32; zoom.current = 1; hover.current = null; onSelect(null); draw(); }} style={{ padding: "2px 7px" }}>↺</button>
-            <button type="button" className="btn btn-ghost btn-xs" title="подписи: все / при наведении"
-              onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}
-              style={{ padding: "2px 8px", background: ui.labels ? "#fff1e8" : "transparent", color: ui.labels ? "#b8410c" : "#57534c" }}>Aa</button>
-          </div>
+          <Pill>
+            <IconBtn onClick={() => autoOn(true)} active={ui.auto} title="вращать" ariaLabel="play" w>▶</IconBtn>
+            <IconBtn onClick={() => autoOn(false)} active={!ui.auto} title="пауза (или клик по полю)" ariaLabel="pause" w>⏸</IconBtn>
+          </Pill>
+          <Pill>
+            <IconBtn onClick={() => { yaw.current = 0.6; pitch.current = 0.32; zoom.current = 1; hover.current = null; onSelect(null); draw(); }} title="сбросить вид" ariaLabel="reset view" w>↺</IconBtn>
+            <SoftBtn onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }} on={ui.labels} title="подписи: все / при наведении">Aa</SoftBtn>
+          </Pill>
         </div>
       </div>
     </div>

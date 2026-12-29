@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { relKind, type RelKind } from "../data/ontology";
+import { Pill, IconBtn, SoftBtn } from "./controls";
 
 type C = { id: string; label: string; lane: number; std?: string; note?: string };
 type G = { id: string; label: string; parent: string | null; std: string; note?: string };
@@ -197,14 +198,12 @@ export default function OntologyCloud({ classes, groups, isA, rels, sel, onSelec
           })}
         </svg>
 
-        <div style={{ position: "absolute", top: 10, left: 10, display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
-          <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view" onClick={() => { setZoom(1); setHover(null); onSelect(null); }} style={{ padding: "2px 7px" }}>↺</button>
-          <button type="button" className="btn btn-ghost btn-xs" title="подписи: все / при наведении"
-            onClick={() => setLabels((v) => !v)}
-            style={{ padding: "2px 8px", background: labels ? "#fff1e8" : "transparent", color: labels ? "#b8410c" : "#57534c" }}>Aa</button>
-          <button type="button" className="btn btn-ghost btn-xs" title="показывать ветви таксономии"
-            onClick={() => setGroupsOn((v) => !v)}
-            style={{ padding: "2px 8px", background: groupsOn ? "#fff1e8" : "transparent", color: groupsOn ? "#b8410c" : "#57534c" }}>ветви</button>
+        <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6 }}>
+          <Pill>
+            <IconBtn onClick={() => { setZoom(1); setHover(null); onSelect(null); }} title="сбросить вид" ariaLabel="reset view" w>↺</IconBtn>
+            <SoftBtn onClick={() => setLabels((v) => !v)} on={labels} title="подписи: все / при наведении">Aa</SoftBtn>
+            <SoftBtn onClick={() => setGroupsOn((v) => !v)} on={groupsOn} title="показывать ветви таксономии">ветви</SoftBtn>
+          </Pill>
         </div>
       </div>
     </div>

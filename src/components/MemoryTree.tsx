@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card } from './ui';
 import { CLASSES as MINE_CLASSES } from '../data/ontology';
+import { Pill, IconBtn, SoftBtn, Seg, SegBtn } from './controls';
 
 function Panel({ title, extra, children }: { title?: React.ReactNode; extra?: React.ReactNode; children?: React.ReactNode }) {
   return <Card title={title} extra={extra}>{children as React.ReactNode}</Card>;
@@ -516,45 +517,35 @@ export function MemoryTree() {
 
       <div className="grid gap-2.5 xl:grid-cols-[1fr_320px]">
         <div className="border border-line" style={{ background: 'var(--color-paper2)' }}>
-          <div className="flex flex-wrap items-center gap-1.5 px-2 pt-2 pb-1.5">
-            <span className="inline-flex overflow-hidden border border-line2">
-              {(['sem', 'epi'] as Scope[]).map((s) => (
-                <button key={s} type="button"
-                  title={SCOPE_TEXT[s].hint}
-                  className={'cursor-pointer px-2 py-1 text-[11px] ' + (s === 'epi' ? 'border-l border-line2 ' : '') + (scope === s ? 'bg-[var(--color-acid)] text-black' : 'text-fg')}
-                  onClick={() => setScope(s)}>
-                  {SCOPE_TEXT[s].label} · {counts[s]}
-                </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '8px 8px 6px' }}>
+            <Seg>
+              {(['sem', 'epi'] as Scope[]).map((sc) => (
+                <SegBtn key={sc} on={scope === sc} title={SCOPE_TEXT[sc].hint} onClick={() => setScope(sc)}>
+                  {SCOPE_TEXT[sc].label} · {counts[sc]}
+                </SegBtn>
               ))}
-            </span>
-            <span className="inline-flex overflow-hidden border border-line2">
-              <button type="button"
-                className={'cursor-pointer px-2 py-1 text-[11px] ' + (mode === '2d' ? 'bg-[var(--color-acid)] text-black' : 'text-fg')}
-                onClick={() => setMode('2d')}>2D</button>
-              <button type="button"
-                className={'cursor-pointer border-l border-line2 px-2 py-1 text-[11px] ' + (mode === '3d' ? 'bg-[var(--color-acid)] text-black' : 'text-fg')}
-                onClick={() => setMode('3d')}>3D</button>
-            </span>
-            <button type="button"
-              className="cursor-pointer border border-line2 px-2 py-1 text-[11px] text-fg hover:border-[var(--color-acid)] hover:text-[var(--color-acid)]"
-              onClick={startGrowth}>
-              {playing ? '⏸ остановить' : reveal >= pool.length ? '▶ проиграть рост' : '▶ продолжить рост'}
-            </button>
-            <button type="button"
-              className={'cursor-pointer border px-2 py-1 text-[11px] ' + (labelsAll ? 'border-line2 text-fg' : 'border-line text-dim')}
-              onClick={() => setLabelsAll((v) => !v)}>подписи: {labelsAll ? 'все' : 'при наведении'}</button>
-            {mode === '3d' && (
-              <button type="button"
-                className={'cursor-pointer border px-2 py-1 text-[11px] ' + (auto ? 'border-line2 text-fg' : 'border-line text-dim')}
-                onClick={() => setAuto((v) => !v)}>вращение: {auto ? 'авто' : 'выкл'}</button>
-            )}
-            <button type="button"
-              className="cursor-pointer border border-line2 px-2 py-1 text-[11px] text-fg hover:border-[var(--color-acid)] hover:text-[var(--color-acid)]"
-              onClick={() => {
+            </Seg>
+            <Seg>
+              <SegBtn on={mode === '2d'} onClick={() => setMode('2d')}>2D</SegBtn>
+              <SegBtn on={mode === '3d'} onClick={() => setMode('3d')}>3D</SegBtn>
+            </Seg>
+            <Pill>
+              <IconBtn onClick={() => setAuto(true)} active={auto} title="вращать" ariaLabel="play" w>▶</IconBtn>
+              <IconBtn onClick={() => setAuto(false)} active={!auto} title="пауза" ariaLabel="pause" w>⏸</IconBtn>
+            </Pill>
+            <Pill>
+              <IconBtn onClick={() => {
                 if (mode === '3d') { yaw.current = 0.62; pitch.current = 0.28; zoom3.current = 1; }
                 else { zoom2.current = 1; pan.current = { x: 0, y: 0 }; }
                 draw();
-              }}>сбросить вид</button>
+              }} title="сбросить вид" ariaLabel="reset view" w>↺</IconBtn>
+              <SoftBtn onClick={() => setLabelsAll((v) => !v)} on={labelsAll} title="подписи: все / при наведении">Aa</SoftBtn>
+            </Pill>
+            <Seg>
+              <SegBtn on={playing} onClick={startGrowth}>
+                {playing ? '⏸ остановить рост' : reveal >= pool.length ? '▶ проиграть рост' : '▶ продолжить рост'}
+              </SegBtn>
+            </Seg>
             <span className="ml-auto text-[10px] text-dim">{mode === '2d' ? 'тяните — сдвиг · колесо — масштаб' : 'тяните — поворот · колесо — масштаб'}</span>
           </div>
           <div
