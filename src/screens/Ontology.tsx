@@ -6,7 +6,8 @@ import OntologyClassTree from '../components/OntologyClassTree';
 import OntologyLanes from '../components/OntologyLanes';
 import Ontology3D from '../components/Ontology3D';
 import OntologyCloud from '../components/OntologyCloud';
-import { CLASSES, RELS, LANES, STANDARDS, COVERAGE, GROUPS, IS_A } from '../data/ontology';
+import OntologyCloud3D from '../components/OntologyCloud3D';
+import { CLASSES, RELS, LANES, STANDARDS, COVERAGE, GROUPS, IS_A, REL_KINDS, relKind, type RelKind } from '../data/ontology';
 
 type View = 'map' | 'tree' | 'lanes' | 'cloud' | '3d';
 const VIEWS: [View, string][] = [['map', 'карта'], ['tree', 'дерево'], ['lanes', 'слои'], ['cloud', 'облако'], ['3d', '3D']];
@@ -16,6 +17,12 @@ export default function OntologyScreen() {
   const [view, setView] = useState<View>('map');
   const [tab, setTab] = useState<'' | 'std'>('');
   const [sel, setSel] = useState<string | null>(null);
+  const [kinds, setKinds] = useState<Set<RelKind>>(() => new Set(REL_KINDS.map((k) => k.id)));
+  const kindCount = useMemo(() => {
+    const m = new Map<RelKind, number>();
+    RELS.forEach((r) => { const k = relKind(r.rel); m.set(k, (m.get(k) ?? 0) + 1); });
+    return m;
+  }, []);
 
   const degree = useMemo(() => {
     const m = new Map<string, number>();
@@ -100,8 +107,23 @@ export default function OntologyScreen() {
             {!tab && view === 'map' && <OntologyMap classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} chain={[1, 2, 3, 4, 5, 6, 7]} support={[8, 9, 10, 11]} core={[0]} />}
             {!tab && view === 'tree' && <OntologyClassTree classes={CLASSES} groups={GROUPS} isA={IS_A} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
-            {!tab && view === 'cloud' && <OntologyCloud classes={CLASSES} groups={GROUPS} isA={IS_A} rels={RELS} sel={sel} onSelect={setSel} />}
-            {!tab && view === '3d' && <Ontology3D nodes={nodes} links={taxLinks} rels={links} rootId="entity" lanes={LANES} sel={sel} onSelect={setSel} />}
+            {!tab && (view === 'cloud' || view === '3d') && (
+              <div className="flex flex-wrap items-center gap-1.5" style={{ marginBottom: 8 }}>
+                <span className="mono small muted" style={{ fontSize: 10 }}>фильтр связей:</span>
+                {REL_KINDS.map((k) => {
+                  const on = kinds.has(k.id);
+                  return (
+                    <button key={k.id} type="button"
+                      onClick={() => setKinds((s) => { const n = new Set(s); if (n.has(k.id)) n.delete(k.id); else n.add(k.id); return n; })}
+                      style={{ padding: '3px 8px', fontSize: 10.5, borderRadius: 999, border: '1px solid ' + (on ? '#b8410c' : '#d8d4cb'), background: on ? '#fff1e8' : 'transparent', color: on ? '#b8410c' : '#8d8a83' }}>
+                      {k.label} · {kindCount.get(k.id) ?? 0}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {!tab && view === 'cloud' && <OntologyCloud classes={CLASSES} groups={GROUPS} isA={IS_A} rels={RELS} sel={sel} onSelect={setSel} kinds={kinds} />}
+            {!tab && view === '3d' && <OntologyCloud3D classes={CLASSES} groups={GROUPS} isA={IS_A} rels={RELS} sel={sel} onSelect={setSel} kinds={kinds} />}
             {tab === 'std' && (
               <div>
                 <div className="card pad" style={{ marginBottom: 12 }}>

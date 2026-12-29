@@ -345,3 +345,36 @@ export const IS_A: Record<string, string> = {
   time_period: 'g_spacetime', shift: 'g_spacetime', blast_window: 'g_spacetime',
 };
 
+
+// ─── Типы связей для фильтра ────────────────────────────────────────────────
+export type RelKind = 'struct' | 'flow' | 'control' | 'prop' | 'risk';
+export const REL_KINDS: { id: RelKind; label: string }[] = [
+  { id: 'struct', label: 'состав' },
+  { id: 'flow', label: 'поток' },
+  { id: 'control', label: 'управление' },
+  { id: 'prop', label: 'свойство' },
+  { id: 'risk', label: 'отказ' },
+];
+
+const KIND_OVERRIDE: Record<string, RelKind> = {
+  'исполняет наряд': 'control',
+  'соответствует наряду': 'control',
+  'оформляется нарядом': 'control',
+  'ограничивает рудное тело': 'struct',
+  'включает ремонты': 'control',
+  'импортирует геомодель': 'control',
+  'учитывается в показателе': 'prop',
+};
+
+export function relKind(rel: string): RelKind {
+  const o = KIND_OVERRIDE[rel];
+  if (o) return o;
+  const s = rel.toLowerCase();
+  if (/отказ|простой|риск|зип|ппр|износ|наработк|событием|категории/.test(s)) return 'risk';
+  if (/даёт|поступ|достав|перевоз|подаёт|идёт|входит в|образует|возвращ|загруж|питает|разгруж|передаёт|грузит|отгруж|рейс|шихтовк|импортир|выдаёт сигнал|собирает/.test(s)) return 'flow';
+  if (/задаёт|назначает|учитывает|выдаёт|исполняет|опирается|изменяет|пересчитывает|строится|используется|сравнива|сверяет|ограничивает|детализир|разбива|закрепляет|опира/.test(s)) return 'control';
+  if (/имеет площадку|включает участок/.test(s)) return 'struct';
+  if (/измеря|характериз|определя|имеет|накапливает|описыва|обновляет|содержание|классифицир|является|соответству|удостоверя|обладает|привязано|ведёт модель|регламентир|требования/.test(s)) return 'prop';
+  return 'struct';
+}
+

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { relKind, type RelKind } from "../data/ontology";
 
 type C = { id: string; label: string; lane: number; std?: string; note?: string };
 type G = { id: string; label: string; parent: string | null; std: string; note?: string };
@@ -12,8 +13,8 @@ const BRANCH_COL: Record<string, string> = {
 type Nd = { id: string; label: string; kind: "class" | "group"; branch: string; deg: number };
 type Lk = { s: string; t: string; kind: "isa" | "rel"; rel?: string };
 
-export default function OntologyCloud({ classes, groups, isA, rels, sel, onSelect }: {
-  classes: C[]; groups: G[]; isA: Record<string, string>; rels: R[]; sel: string | null; onSelect: (id: string | null) => void;
+export default function OntologyCloud({ classes, groups, isA, rels, sel, onSelect, kinds }: {
+  classes: C[]; groups: G[]; isA: Record<string, string>; rels: R[]; sel: string | null; onSelect: (id: string | null) => void; kinds: Set<RelKind>;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -148,6 +149,7 @@ export default function OntologyCloud({ classes, groups, isA, rels, sel, onSelec
       <div ref={box} style={{ position: "relative", height: H, background: "#fafaf9", border: "1px solid var(--color-line)", borderRadius: 12, overflow: "hidden" }}>
         <svg viewBox={vb} style={{ width: "100%", height: "100%", display: "block" }} onClick={(e) => { if (e.target === e.currentTarget) onSelect(null); }}>
           {links.map((l, i) => {
+            if (l.kind === "rel" && l.rel && !kinds.has(relKind(l.rel))) return null;
             const a = pos.m.get(l.s), b = pos.m.get(l.t);
             if (!a || !b) return null;
             const on = !!active && (l.s === active || l.t === active);
