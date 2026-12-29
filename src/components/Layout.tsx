@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ASSETS, FLEET_TOTAL, META, PLAN } from '../data/ore';
 import { nf } from '../lib/metrics';
+import { version as APP_VERSION } from '../../package.json';
 
 export type Part = 'toir' | 'plan' | 'ops' | 'onto';
 export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses' | 'ontology';
@@ -114,7 +115,7 @@ export function Sidebar({ part, onPart, tab, onTab, collapsed, onToggle }: { par
           </div>
         ))}
       </nav>
-      <div className="side-foot"><span className="live-dot" /><span className="side-lbl">демо · v0.1</span></div>
+      <div className="side-foot"><span className="live-dot" /><span className="side-lbl">демо · v{APP_VERSION}</span></div>
     </aside>
   );
 }

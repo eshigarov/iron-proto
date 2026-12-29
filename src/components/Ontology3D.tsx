@@ -294,6 +294,13 @@ export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]
 
   return (
     <div>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <button className="btn btn-ghost btn-xs" onClick={() => { yaw.current = 0.55; pitch.current = 0.5; zoom.current = 1; draw(); }}>сбросить вид</button>
+        <button className="btn btn-ghost btn-xs" onClick={() => { showAll.current = !showAll.current; setUi((u) => ({ ...u, all: showAll.current })); draw(); }}>связи: {ui.all ? "все · " + links.length : "дерево · " + treeEdges.size}</button>
+        <button className="btn btn-ghost btn-xs" onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}>подписи: {ui.labels ? "все" : "при наведении"}</button>
+        <button className="btn btn-ghost btn-xs" onClick={() => { auto.current = !auto.current; setUi((u) => ({ ...u, auto: auto.current })); }}>вращение: {ui.auto ? "авто" : "выкл"}</button>
+        <span className="small muted ml-auto">корень: {nodes.find((n) => n.id === rootId)?.label ?? "—"}</span>
+      </div>
       <div ref={box} style={{ position: "relative", height: 620, cursor: "grab", userSelect: "none", overflow: "hidden", background: "#fafaf9", borderRadius: 12, border: "1px solid var(--color-line)" }}
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; wasAuto.current = auto.current; auto.current = false; (e.target as Element).setPointerCapture?.(e.pointerId); }}
         onPointerUp={() => { drag.current = null; auto.current = wasAuto.current; }}
@@ -308,13 +315,6 @@ export default function Ontology3D({ nodes, links, sel, onSelect }: { nodes: N[]
         }}
       >
         <canvas ref={cv} style={{ display: "block" }} />
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button className="btn btn-ghost btn-xs" onClick={() => { yaw.current = 0.55; pitch.current = 0.5; zoom.current = 1; draw(); }}>сбросить вид</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { showAll.current = !showAll.current; setUi((u) => ({ ...u, all: showAll.current })); draw(); }}>связи: {ui.all ? "все · " + links.length : "дерево · " + treeEdges.size}</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}>подписи: {ui.labels ? "все" : "при наведении"}</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { auto.current = !auto.current; setUi((u) => ({ ...u, auto: auto.current })); }}>вращение: {ui.auto ? "авто" : "выкл"}</button>
-        <span className="small muted ml-auto">корень: {nodes.find((n) => n.id === rootId)?.label ?? "—"}</span>
       </div>
     </div>
   );
