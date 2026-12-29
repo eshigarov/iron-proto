@@ -257,3 +257,91 @@ export const COVERAGE: { lane: number; state: 'real' | 'plan' | 'model'; note: s
   { lane: 10, state: 'real', note: 'выгрузки Micromine, весы, отчёты' },
   { lane: 11, state: 'model', note: 'роли и регламенты' },
 ];
+
+// ─── Таксономия классов (is-a) по верхним онтологиям: BFO / IOF, ISA-95, ISO 14224, IEC 81346 ───
+export type TaxGroup = { id: string; label: string; parent: string | null; std: string };
+export const GROUPS: TaxGroup[] = [
+  { id: 'g_material', label: 'Материальный объект', parent: 'entity', std: 'BFO · независимая сущность' },
+  { id: 'g_natural', label: 'Природный объект', parent: 'g_material', std: 'JORC · GeoSciML' },
+  { id: 'g_substance', label: 'Вещество и материал', parent: 'g_material', std: 'ISO 22400' },
+  { id: 'g_asset', label: 'Инженерный объект', parent: 'g_material', std: 'BFO · артефакт' },
+  { id: 'g_org_unit', label: 'Предприятие и подразделения', parent: 'g_asset', std: 'ISA-95 L3–L4 · IEC 81346 =' },
+  { id: 'g_equip', label: 'Оборудование и узлы', parent: 'g_asset', std: 'ISA-95 L1–L2 · ISO 14224 · IEC 81346 −' },
+  { id: 'g_structure', label: 'Сооружение и выработка', parent: 'g_material', std: 'IEC 81346 +' },
+  { id: 'g_mining_unit', label: 'Единица горных работ', parent: 'g_structure', std: 'внутр.' },
+  { id: 'g_quality', label: 'Качество и состояние', parent: 'entity', std: 'BFO · зависимая сущность' },
+  { id: 'g_process', label: 'Процесс и деятельность', parent: 'entity', std: 'BFO occurrent · IOF Planned Process' },
+  { id: 'g_event', label: 'Событие', parent: 'entity', std: 'BFO occurrent' },
+  { id: 'g_cycle', label: 'Цикл и технологическая схема', parent: 'entity', std: 'IOF Process' },
+  { id: 'g_stream', label: 'Материальный поток', parent: 'entity', std: 'ISO 22400' },
+  { id: 'g_info', label: 'Информация и данные', parent: 'entity', std: 'BFO · generically dependent' },
+  { id: 'g_plan', label: 'План и задание', parent: 'g_info', std: 'ISA-95 Part 3 · IO / PO' },
+  { id: 'g_model', label: 'Модель и оценка', parent: 'g_info', std: 'JORC · IOF' },
+  { id: 'g_indicator', label: 'Показатель и измерение', parent: 'g_info', std: 'ISO 22400 · SOSA' },
+  { id: 'g_requirement', label: 'Требование и ограничение', parent: 'g_info', std: 'ISO 9001 · внутр.' },
+  { id: 'g_document', label: 'Документ', parent: 'g_info', std: 'ISO 9001 · MIMOSA' },
+  { id: 'g_source', label: 'Система и источник данных', parent: 'g_info', std: 'ISA-95 L3 · ISO 8000' },
+  { id: 'g_reference', label: 'Справочник и классификатор', parent: 'g_info', std: 'ISO 8000 · ISO 14224' },
+  { id: 'g_org', label: 'Люди и организация', parent: 'entity', std: 'ISA-95 personnel · ISO 45001' },
+  { id: 'g_spacetime', label: 'Время и период', parent: 'entity', std: 'ISO 8601' },
+];
+
+export const IS_A: Record<string, string> = {
+  // Материальный объект — природный
+  deposit: 'g_natural', ore_body: 'g_natural', strat_layer: 'g_natural', lithology: 'g_natural',
+  geol_surface: 'g_natural', fault: 'g_natural', geo_block: 'g_natural',
+  // Вещество
+  pulp: 'g_substance', concentrate: 'g_substance', tailings: 'g_substance', product: 'g_substance',
+  crushed_ore: 'g_substance', rubble: 'g_substance', core: 'g_substance', sample: 'g_substance', charge: 'g_substance',
+  // Актив
+  enterprise: 'g_org_unit', site: 'g_org_unit', area: 'g_org_unit', atc: 'g_org_unit', zhd: 'g_org_unit',
+  equipment: 'g_equip', equipment_node: 'g_equip', spare_part: 'g_equip', sensor: 'g_equip', rail_wagon: 'g_equip',
+  excavator: 'g_equip', drilling_rig: 'g_equip', dump_truck: 'g_equip', kkd: 'g_equip', ksmd: 'g_equip',
+  screen: 'g_equip', conveyor: 'g_equip', mshtsu: 'g_equip',
+  // Сооружение
+  mine_pit: 'g_structure', bench: 'g_structure', waste_dump: 'g_structure', ore_stock: 'g_structure',
+  haul_road: 'g_structure', transfer_point: 'g_structure', feed_hopper: 'g_structure', drill_hole: 'g_structure',
+  blast_hole: 'g_structure',
+  // Единица горных работ
+  mining_block: 'g_mining_unit', bvr_block: 'g_mining_unit', zakhodka: 'g_mining_unit', face: 'g_mining_unit',
+  // Качество и состояние
+  grade_attr: 'g_quality', fe_total: 'g_quality', fe_mag: 'g_quality', ore_grade: 'g_quality',
+  moisture: 'g_quality', slurry_density: 'g_quality', concentrate_grade: 'g_quality', wear_part: 'g_quality',
+  operating_hours: 'g_quality',
+  // Процесс
+  stage: 'g_process', exploration_program: 'g_process', survey_mine: 'g_process', stripping: 'g_process',
+  loading: 'g_process', haulage: 'g_process', grinding: 'g_process', classifier: 'g_process',
+  enrichment: 'g_process', shovel_shift: 'g_process', ppr: 'g_process', work_order: 'g_process',
+  dispatch: 'g_process', dispatch_task: 'g_process',
+  // Событие
+  failure: 'g_event', downtime: 'g_event', downtime_event: 'g_event', blast_event: 'g_event',
+  truck_trip: 'g_event', shipment: 'g_event',
+  // Цикл
+  crushing_cycle: 'g_cycle', mill_cycle: 'g_cycle', excavator_cycle: 'g_cycle', return_loop: 'g_cycle',
+  // Поток
+  ore_flow: 'g_stream', crusher_feed: 'g_stream', mill_feed: 'g_stream', kkd_product: 'g_stream',
+  bvr_volume: 'g_stream', circulating_load: 'g_stream',
+  // План
+  plan_month: 'g_plan', plan_day: 'g_plan', shift_plan: 'g_plan', schedule: 'g_plan',
+  blend_recipe: 'g_plan', sequence: 'g_plan',
+  // Модель
+  block_model_geo: 'g_model', scenario: 'g_model', resource: 'g_model',
+  // Показатель
+  kpi: 'g_indicator', ktg: 'g_indicator', kio: 'g_indicator', reliability_kpi: 'g_indicator',
+  actual_fact: 'g_indicator', reconciliation: 'g_indicator', capacity_balance: 'g_indicator',
+  measurement: 'g_indicator', telemetry_signal: 'g_indicator', report: 'g_indicator', data_quality: 'g_indicator',
+  // Требование
+  kpi_target: 'g_requirement', product_spec: 'g_requirement', fe_corridor: 'g_requirement',
+  constraint: 'g_requirement', limit_factory: 'g_requirement',
+  // Документ
+  quality_cert: 'g_document', regulation: 'g_document', standard: 'g_document',
+  // Источник данных
+  source_data: 'g_source', scada: 'g_source', data_contract: 'g_source',
+  // Справочник
+  time_category: 'g_reference', reserve_class: 'g_reference', failure_mode: 'g_reference', unit: 'g_reference',
+  // Люди
+  role: 'g_org', employee: 'g_org', operator: 'g_org', dispatcher: 'g_org', geologist: 'g_org', competence: 'g_org',
+  // Время
+  time_period: 'g_spacetime', shift: 'g_spacetime', blast_window: 'g_spacetime',
+};
+

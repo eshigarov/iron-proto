@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { Card, Kpi } from '../components/ui';
 import { PageHead } from '../components/Layout';
 import OntologyMap from '../components/OntologyMap';
-import OntologyTree from '../components/OntologyTree';
+import OntologyClassTree from '../components/OntologyClassTree';
 import OntologyLanes from '../components/OntologyLanes';
 import Ontology3D from '../components/Ontology3D';
-import { CLASSES, RELS, LANES, STANDARDS, COVERAGE } from '../data/ontology';
+import { CLASSES, RELS, LANES, STANDARDS, COVERAGE, GROUPS, IS_A } from '../data/ontology';
 
 type View = 'map' | 'tree' | 'lanes' | '3d';
 const VIEWS: [View, string][] = [['map', 'карта'], ['tree', 'дерево'], ['lanes', 'слои'], ['3d', '3D']];
@@ -60,7 +60,7 @@ export default function OntologyScreen() {
         <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: cur && !tab ? 'minmax(0,1fr) 320px' : 'minmax(0,1fr)' }}>
           <div style={{ minWidth: 0 }}>
             {!tab && view === 'map' && <OntologyMap classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} chain={[1, 2, 3, 4, 5, 6, 7]} support={[8, 9, 10, 11]} core={[0]} />}
-            {!tab && view === 'tree' && <OntologyTree classes={CLASSES} rels={RELS} sel={sel} onSelect={(id) => setSel(id)} />}
+            {!tab && view === 'tree' && <OntologyClassTree classes={CLASSES} groups={GROUPS} isA={IS_A} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && view === '3d' && <Ontology3D nodes={nodes} links={links} lanes={LANES} sel={sel} onSelect={setSel} />}
             {tab === 'std' && (
