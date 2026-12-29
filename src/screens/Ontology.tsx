@@ -5,10 +5,11 @@ import OntologyMap from '../components/OntologyMap';
 import OntologyClassTree from '../components/OntologyClassTree';
 import OntologyLanes from '../components/OntologyLanes';
 import Ontology3D from '../components/Ontology3D';
+import OntologyCloud from '../components/OntologyCloud';
 import { CLASSES, RELS, LANES, STANDARDS, COVERAGE, GROUPS, IS_A } from '../data/ontology';
 
-type View = 'map' | 'tree' | 'lanes' | '3d';
-const VIEWS: [View, string][] = [['map', 'карта'], ['tree', 'дерево'], ['lanes', 'слои'], ['3d', '3D']];
+type View = 'map' | 'tree' | 'lanes' | 'cloud' | '3d';
+const VIEWS: [View, string][] = [['map', 'карта'], ['tree', 'дерево'], ['lanes', 'слои'], ['cloud', 'облако'], ['3d', '3D']];
 const COV_LABEL: Record<string, string> = { real: 'реальные данные', plan: 'план', model: 'модель' };
 
 export default function OntologyScreen() {
@@ -99,6 +100,7 @@ export default function OntologyScreen() {
             {!tab && view === 'map' && <OntologyMap classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} chain={[1, 2, 3, 4, 5, 6, 7]} support={[8, 9, 10, 11]} core={[0]} />}
             {!tab && view === 'tree' && <OntologyClassTree classes={CLASSES} groups={GROUPS} isA={IS_A} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
+            {!tab && view === 'cloud' && <OntologyCloud classes={CLASSES} groups={GROUPS} isA={IS_A} rels={RELS} sel={sel} onSelect={setSel} />}
             {!tab && view === '3d' && <Ontology3D nodes={nodes} links={taxLinks} rels={links} rootId="entity" lanes={LANES} sel={sel} onSelect={setSel} />}
             {tab === 'std' && (
               <div>
