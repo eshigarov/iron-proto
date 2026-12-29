@@ -55,8 +55,9 @@ export const MEMORY_NODES: MemNode[] = [
   ...D.nodes.map((n) => ({
     id: n.id, label: n.label, topic: n.topic as MemTopic,
     parent: (() => {
-      const m = /^d:(s1|s2|fe|exc):(\d+)/.exec(n.id);
-      return m ? 'd:plan:' + m[2] : 'root';
+      if (n.id.startsWith('d:plan:')) return 'root';
+      const m = /^d:[a-z]+:(\d+)/.exec(n.id);
+      return m ? 'd:plan:' + m[1] : 'root';
     })(),
     at: n.at,
     kind: n.kind as MemNode['kind'], note: n.note, src: n.src, links: n.links, cls: n.cls,

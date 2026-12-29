@@ -103,16 +103,71 @@ for (let d = 0; d < DAYS; d++) {
   }
 }
 
+
+// ── 4b. Расширенные эпизоды: БВР, транспорт, фабрика, пробы, простои, диспетчеризация, отгрузка ──
+const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+const pad2 = (n) => String(n).padStart(2, '0');
+for (let d = 0; d < DAYS; d++) {
+  const a = dayAgg[d];
+  const date = dstr(d);
+  const planId = 'd:plan:' + d;
+  const tDay = a.v * RHO / 1000; // тыс. т
+
+  // БВР — один взрыв в сутки
+  const blk = blocks[Math.min(blocks.length - 1, d * 39 + 7)];
+  add({ id: 'd:bvr:' + d, label: 'Взрыв · блок ' + Math.round(blk.x) + ',' + Math.round(blk.y) + ' · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'bvr', at: date, note: 'Массовый взрыв, окно ≈7 ч; объём БВР ' + f(tDay * 0.32) + ' тыс. т (синтез по плану).', src: 'Синтез по плану · 2.2', cls: 'blast_event', links: [planId] });
+
+  // Рейсы автосамосвалов — 8 в сутки
+  for (let k = 0; k < 8; k++) {
+    const exc = excNames[(d + k) % excNames.length];
+    const trip = add({ id: 'd:trip:' + d + ':' + k, label: 'Рейс · автосамосвал №' + (100 + ((d * 13 + k * 7) % 60)) + ' · ' + exc, kind: 'событие', scope: 'epi', topic: 'trans', at: date, note: 'Руда · 55 т · плечо ' + f(2.2 + ((k + d) % 5) * 0.3) + ' км · цикл ' + (17 + ((d + k) % 5)) + ' мин (синтез).', src: 'Синтез по плану · 2.3', cls: 'truck_trip', links: [planId] });
+  }
+
+  // Фабрика: ККД, МШЦУ, концентрат, отгрузка
+  const kkdIn = tDay * 1.0;
+  const kkdOut = kkdIn * 0.985;
+  add({ id: 'd:kkd:' + d, label: 'ККД · приём ' + f(kkdIn) + ' тыс. т · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'crush', at: date, note: 'Выход ККД ' + f(kkdOut) + ' тыс. т; щебень ' + f(kkdIn * 0.015) + ' тыс. т (синтез).', src: 'Синтез по плану · 2.3', cls: 'kkd_product', links: [planId] });
+  add({ id: 'd:mill:' + d, label: 'МШЦУ · питание ' + f(kkdOut) + ' тыс. т · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'mill', at: date, note: 'Пульпа, классификация; плотность 38 % твёрдого (синтез).', src: 'Синтез по плану · 2.3', cls: 'mill_feed', links: [planId] });
+  add({ id: 'd:conc:' + d, label: 'Концентрат · Fe ' + f(66.4 + (d % 5) * 0.15, 2) + ' % · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'quality', at: date, note: 'Выход концентрата ' + f(kkdOut * 0.42) + ' тыс. т; влажность 9,4 % (синтез).', src: 'Синтез по плану · 2.3', cls: 'concentrate_grade', links: [planId] });
+  add({ id: 'd:ship:' + d, label: 'Отгрузка · ' + f(kkdOut * 0.42) + ' тыс. т · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'quality', at: date, note: 'Концентрат на склад и потребителю; паспорт партии (синтез).', src: 'Синтез по плану · 2.3', cls: 'shipment', links: [planId] });
+
+  // Пробы руды — 3 в сутки
+  for (let k = 0; k < 3; k++) {
+    add({ id: 'd:smp:' + d + ':' + k, label: 'Проба руды · Fe ' + f(32.6 + hash('s' + d + k) * 1.8, 2) + ' % · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'quality', at: date, note: 'Смена ' + (1 + (k % 2)) + '; Fe маг ' + f(28.4 + hash('m' + d + k) * 1.2, 2) + ' %; влажность 7,8 % (синтез).', src: 'Синтез по плану · 2.3', cls: 'sample', links: [planId] });
+  }
+
+  // Диспетчеризация и KPI
+  add({ id: 'd:disp:' + d, label: 'Задание диспетчера · ' + ddmm(date), kind: 'решение', scope: 'epi', topic: 'plan', at: date, note: 'Приоритет — рудные блоки; перестановка 2 самосвалов (синтез).', src: 'Синтез по плану · 2.3', cls: 'dispatch_task', links: [planId] });
+  add({ id: 'd:kio:' + d, label: 'КТГ 0,88 · КИО ' + f(0.70 + hash('k' + d) * 0.06, 2) + ' · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'kpi', at: date, note: 'Фонд 236 ч · работа ' + f(0.70 * 236) + ' ч · ожидания ' + f((1 - 0.73) * 236 * 0.5) + ' ч (синтез).', src: 'Синтез по плану · 2.3', cls: 'kio', links: [planId] });
+
+  // Простой — 1 в сутки; отказ — раз в 3 суток
+  const excD = excNames[d % excNames.length];
+  add({ id: 'd:down:' + d, label: 'Простой · ожидание автосамосвала · ' + excD, kind: 'событие', scope: 'epi', topic: 'toir', at: date, note: 'Длительность ' + (18 + Math.round(hash('w' + d) * 40)) + ' мин; влияние на смену −' + Math.round(40 + hash('v' + d) * 60) + ' м³ (синтез).', src: 'Синтез по плану · 2.1', cls: 'downtime_event', links: [planId] });
+  if (d % 3 === 0) {
+    add({ id: 'd:fail:' + d, label: 'Отказ · гидравлика · ' + excD, kind: 'риск', scope: 'epi', topic: 'toir', at: date, note: 'Простой ' + (4 + (d % 5)) + ' ч; режим отказа — износ; ISO 14224 (синтез).', src: 'Синтез по плану · 2.1', cls: 'failure', links: [planId] });
+  }
+
+  // ЖД — через сутки
+  if (d % 2 === 0) {
+    add({ id: 'd:zhd:' + d, label: 'Подача вагонов · 12 думпкаров · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'trans', at: date, note: 'Руда/кварцит на ККД; плечо 4,1 км (синтез).', src: 'Синтез по плану · 2.3', cls: 'rail_wagon', links: [planId] });
+  }
+
+  // Шихтовка — если сутки вне коридора
+  const feD = a.v ? a.fe / a.v : 0;
+  if (feD < lo || feD > hi) {
+    add({ id: 'd:blend:' + d, label: 'Шихтовка · ' + ddmm(date), kind: 'решение', scope: 'epi', topic: 'plan', at: date, note: 'Перестановка блоков между сутками для входа в коридор Fe; объём суток не меняется (синтез).', src: 'Синтез по плану · 2.2', cls: 'blend_recipe', links: [planId] });
+  }
+}
+
 // ── 5. Блоки (выборка) ──
 let k = 0;
-for (let i = 0; i < blocks.length; i += 24) {
+for (let i = 0; i < blocks.length; i += 5) {
   const b = blocks[i];
   add({ id: 'b:' + i, label: 'Блок ' + Math.round(b.x) + ',' + Math.round(b.y) + ' · гор. ' + b.z0 + '…' + b.z1 + ' м', kind: 'факт', scope: 'epi', topic: 'geo', at: dstr(Math.min(DAYS - 1, Math.floor(b.st))), note: 'Fe ' + f(b.fe, 2) + ' % · ' + f(b.v) + ' м³ · ' + f((b.v * RHO) / 1000) + ' тыс. т · ' + b.exc + ' · сутки ' + (Math.floor(b.st) + 1) + '.', src: 'Блочная модель · Micromine', cls: 'geo_block' });
   k++;
 }
 
 // ── 6. ППР и риски (демо-слой ТОиР) ──
-const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
 const maxH = Math.max(...excs.map((e) => e.hours));
 excs.forEach((e, idx) => {
   const hh = hash(e.name);
