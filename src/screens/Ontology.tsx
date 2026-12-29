@@ -87,7 +87,6 @@ export default function OntologyScreen() {
 
       <div className="card pad">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="mono">онтология mine-to-mill · {CLASSES.length} классов · {RELS.length} связей · {LANES.length} слоёв</p>
           <div className="flex flex-wrap items-center gap-1.5">
             <div className="flex" style={{ border: '1px solid #c9c4b9' }}>
               {VIEWS.map(([k, l]) => (
@@ -109,7 +108,11 @@ export default function OntologyScreen() {
             {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && (view === 'cloud' || view === '3d') && (
               <div className="flex flex-wrap items-center gap-1.5" style={{ marginBottom: 8 }}>
-                <span className="mono small muted" style={{ fontSize: 10 }}>фильтр связей:</span>
+                <button type="button"
+                  onClick={() => setKinds(new Set(REL_KINDS.map((k) => k.id)))}
+                  style={{ padding: '3px 8px', fontSize: 10.5, borderRadius: 999, border: '1px solid ' + (kinds.size === REL_KINDS.length ? '#b8410c' : '#d8d4cb'), background: kinds.size === REL_KINDS.length ? '#fff1e8' : 'transparent', color: kinds.size === REL_KINDS.length ? '#b8410c' : '#8d8a83' }}>
+                  все
+                </button>
                 {REL_KINDS.map((k) => {
                   const on = kinds.has(k.id);
                   return (

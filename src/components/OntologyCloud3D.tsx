@@ -25,6 +25,7 @@ export default function OntologyCloud3D({ classes, groups, isA, rels, sel, onSel
   const wasAuto = useRef(true);
   const showLabels = useRef(false);
   const proj = useRef<{ id: string; x: number; y: number; z: number; r: number }[]>([]);
+  const drawRef = useRef<() => void>(() => {});
   const selRef = useRef(sel), hover = useRef<string | null>(null);
   const [ui, setUi] = useState({ labels: false, auto: true });
 
@@ -117,6 +118,7 @@ export default function OntologyCloud3D({ classes, groups, isA, rels, sel, onSel
     return m;
   }, [nodes, links]);
 
+  drawRef.current = draw;
   useEffect(() => { selRef.current = sel; draw(); }, [sel, nodes, links, kinds, ui]);
 
   function draw() {
@@ -240,7 +242,7 @@ export default function OntologyCloud3D({ classes, groups, isA, rels, sel, onSel
     draw();
     let raf = 0;
     const loop = () => {
-      if (auto.current) { yaw.current += 0.0022; draw(); }
+      if (auto.current) { yaw.current += 0.0022; drawRef.current(); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -298,18 +300,20 @@ export default function OntologyCloud3D({ classes, groups, isA, rels, sel, onSel
         <canvas ref={cv} style={{ display: "block" }} />
         <div onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
           style={{ position: "absolute", top: 10, left: 10, right: 10, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 5px", borderRadius: 10, background: "rgba(250,250,249,0.88)", border: "1px solid #d8d4cb" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
             <button type="button" className="btn btn-ghost btn-xs" title="вращать" aria-label="play"
               onClick={() => autoOn(true)}
-              style={{ padding: "2px 8px", lineHeight: 1.1, background: ui.auto ? "#ff5a1f" : "transparent", color: ui.auto ? "#140800" : "#57534c" }}>▶</button>
-            <button type="button" className="btn btn-ghost btn-xs" title="пауза" aria-label="pause"
+              style={{ padding: "2px 7px", lineHeight: 1.1, background: ui.auto ? "#ff5a1f" : "transparent", color: ui.auto ? "#140800" : "#57534c" }}>▶</button>
+            <button type="button" className="btn btn-ghost btn-xs" title="пауза (или клик по полю)" aria-label="pause"
               onClick={() => autoOn(false)}
-              style={{ padding: "2px 8px", lineHeight: 1.1, background: !ui.auto ? "#ff5a1f" : "transparent", color: !ui.auto ? "#140800" : "#57534c" }}>⏸</button>
-            <span className="mono" style={{ fontSize: 10, color: "#8d8a83", marginLeft: 3 }}>вращение: {ui.auto ? "авто" : "выкл"}</span>
+              style={{ padding: "2px 7px", lineHeight: 1.1, background: !ui.auto ? "#ff5a1f" : "transparent", color: !ui.auto ? "#140800" : "#57534c" }}>⏸</button>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 5px", borderRadius: 10, background: "rgba(250,250,249,0.88)", border: "1px solid #d8d4cb" }}>
-            <button className="btn btn-ghost btn-xs" onClick={() => { yaw.current = 0.6; pitch.current = 0.32; zoom.current = 1; draw(); }}>сбросить вид</button>
-            <button className="btn btn-ghost btn-xs" onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}>подписи: {ui.labels ? "все" : "при наведении"}</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
+            <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view"
+              onClick={() => { yaw.current = 0.6; pitch.current = 0.32; zoom.current = 1; draw(); }} style={{ padding: "2px 7px" }}>↺</button>
+            <button type="button" className="btn btn-ghost btn-xs" title="подписи: все / при наведении"
+              onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}
+              style={{ padding: "2px 8px", background: ui.labels ? "#fff1e8" : "transparent", color: ui.labels ? "#b8410c" : "#57534c" }}>Aa</button>
           </div>
         </div>
       </div>

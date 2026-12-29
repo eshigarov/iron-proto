@@ -197,15 +197,14 @@ export default function OntologyCloud({ classes, groups, isA, rels, sel, onSelec
           })}
         </svg>
 
-        <div style={{ position: "absolute", top: 10, left: 10, right: 10, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, pointerEvents: "none" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 5px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb", pointerEvents: "auto" }}>
-            <button className="btn btn-ghost btn-xs" onClick={() => setZoom(1)}>сбросить вид</button>
-            <button className="btn btn-ghost btn-xs" onClick={() => setLabels((v) => !v)}>подписи: {labels ? "все" : "при наведении"}</button>
-            <button className="btn btn-ghost btn-xs" onClick={() => setGroupsOn((v) => !v)}>группы: {groupsOn ? "вкл" : "выкл"}</button>
-          </div>
-          <span className="mono" style={{ fontSize: 10, color: "#8d8a83", background: "rgba(250,250,249,0.75)", padding: "2px 6px", borderRadius: 8 }}>
-            цвет — ветвь верхнего уровня · {classes.length} классов · {rels.length} связей{groupsOn ? " · " + groups.length + " групп" : ""}
-          </span>
+        <div style={{ position: "absolute", top: 10, left: 10, display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
+          <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view" onClick={() => setZoom(1)} style={{ padding: "2px 7px" }}>↺</button>
+          <button type="button" className="btn btn-ghost btn-xs" title="подписи: все / при наведении"
+            onClick={() => setLabels((v) => !v)}
+            style={{ padding: "2px 8px", background: labels ? "#fff1e8" : "transparent", color: labels ? "#b8410c" : "#57534c" }}>Aa</button>
+          <button type="button" className="btn btn-ghost btn-xs" title="показывать ветви таксономии"
+            onClick={() => setGroupsOn((v) => !v)}
+            style={{ padding: "2px 8px", background: groupsOn ? "#fff1e8" : "transparent", color: groupsOn ? "#b8410c" : "#57534c" }}>ветви</button>
         </div>
       </div>
     </div>
