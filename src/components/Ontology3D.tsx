@@ -18,6 +18,7 @@ export default function Ontology3D({ nodes, links, rels = [], rootId: rootProp, 
   const showLabels = useRef(true);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const wasAuto = useRef(true);
+  const moved = useRef(0);
   const proj = useRef<{ id: string; x: number; y: number; z: number; r: number }[]>([]);
   const selRef = useRef(sel), hover = useRef<string | null>(null);
   const [ui, setUi] = useState({ all: true, labels: true, auto: true });
@@ -291,26 +292,31 @@ export default function Ontology3D({ nodes, links, rels = [], rootId: rootProp, 
   const pick = (e: React.MouseEvent) => {
     const r = cv.current!.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (moved.current > 6) return; // это было перетаскивание, не клик
     const hit = proj.current.filter((p) => Math.hypot(p.x - x, p.y - y) <= p.r + 7).sort((a, b) => b.z - a.z)[0];
-    onSelect(hit ? hit.id : null);
+    if (hit) { onSelect(hit.id); return; }
+    auto.current = !auto.current; // клик по пустому полю — пауза / снова вращение
+    setUi((u) => ({ ...u, auto: auto.current }));
   };
+
+  const autoOn = (v: boolean) => { auto.current = v; setUi((u) => ({ ...u, auto: v })); };
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <button className="btn btn-ghost btn-xs" onClick={() => { yaw.current = 0.55; pitch.current = 0.5; zoom.current = 1; draw(); }}>сбросить вид</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { showAll.current = !showAll.current; setUi((u) => ({ ...u, all: showAll.current })); draw(); }}>связи: {ui.all ? "все · " + rels.length : "дерево · " + links.length}</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}>подписи: {ui.labels ? "все" : "при наведении"}</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { auto.current = !auto.current; setUi((u) => ({ ...u, auto: auto.current })); }}>вращение: {ui.auto ? "авто" : "выкл"}</button>
-        <span className="small muted ml-auto">корень: {nodes.find((n) => n.id === rootId)?.label ?? "—"}</span>
-      </div>
       <div ref={box} style={{ position: "relative", height: 620, cursor: "grab", userSelect: "none", overflow: "hidden", background: "#fafaf9", borderRadius: 12, border: "1px solid var(--color-line)" }}
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; wasAuto.current = auto.current; auto.current = false; (e.target as Element).setPointerCapture?.(e.pointerId); }}
+        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; moved.current = 0; wasAuto.current = auto.current; auto.current = false; (e.target as Element).setPointerCapture?.(e.pointerId); }}
         onPointerUp={() => { drag.current = null; auto.current = wasAuto.current; }}
         onClick={(e) => pick(e)}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (d) { yaw.current += (e.clientX - d.x) * 0.006; pitch.current = Math.max(-0.2, Math.min(1.15, pitch.current + (e.clientY - d.y) * 0.004)); drag.current = { x: e.clientX, y: e.clientY }; draw(); return; }
+          if (d) {
+            moved.current += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y);
+            yaw.current += (e.clientX - d.x) * 0.006;
+            pitch.current = Math.max(-0.2, Math.min(1.15, pitch.current + (e.clientY - d.y) * 0.004));
+            drag.current = { x: e.clientX, y: e.clientY };
+            draw();
+            return;
+          }
           const r = cv.current!.getBoundingClientRect();
           const x = e.clientX - r.left, y = e.clientY - r.top;
           const hit = proj.current.filter((p) => Math.hypot(p.x - x, p.y - y) <= p.r + 4).sort((a, b) => b.z - a.z)[0];
@@ -318,6 +324,24 @@ export default function Ontology3D({ nodes, links, rels = [], rootId: rootProp, 
         }}
       >
         <canvas ref={cv} style={{ display: "block" }} />
+        <div onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
+          style={{ position: "absolute", top: 10, left: 10, right: 10, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 5px", borderRadius: 10, background: "rgba(250,250,249,0.88)", border: "1px solid #d8d4cb" }}>
+            <button type="button" className="btn btn-ghost btn-xs" title="вращать" aria-label="play"
+              onClick={() => autoOn(true)}
+              style={{ padding: "2px 8px", lineHeight: 1.1, background: ui.auto ? "#ff5a1f" : "transparent", color: ui.auto ? "#140800" : "#57534c" }}>▶</button>
+            <button type="button" className="btn btn-ghost btn-xs" title="пауза" aria-label="pause"
+              onClick={() => autoOn(false)}
+              style={{ padding: "2px 8px", lineHeight: 1.1, background: !ui.auto ? "#ff5a1f" : "transparent", color: !ui.auto ? "#140800" : "#57534c" }}>⏸</button>
+            <span className="mono" style={{ fontSize: 10, color: "#8d8a83", marginLeft: 3 }}>вращение: {ui.auto ? "авто" : "выкл"}</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 5px", borderRadius: 10, background: "rgba(250,250,249,0.88)", border: "1px solid #d8d4cb" }}>
+            <button className="btn btn-ghost btn-xs" onClick={() => { yaw.current = 0.55; pitch.current = 0.5; zoom.current = 1; draw(); }}>сбросить вид</button>
+            <button className="btn btn-ghost btn-xs" onClick={() => { showAll.current = !showAll.current; setUi((u) => ({ ...u, all: showAll.current })); draw(); }}>связи: {ui.all ? "все · " + rels.length : "дерево · " + links.length}</button>
+            <button className="btn btn-ghost btn-xs" onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}>подписи: {ui.labels ? "все" : "при наведении"}</button>
+          </div>
+          <span className="small muted" style={{ marginLeft: "auto", fontSize: 11, background: "rgba(250,250,249,0.7)", padding: "2px 6px", borderRadius: 8 }}>корень: {nodes.find((n) => n.id === rootId)?.label ?? "—"}</span>
+        </div>
       </div>
     </div>
   );
