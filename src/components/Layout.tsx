@@ -3,8 +3,8 @@ import { ASSETS, FLEET_TOTAL, META, PLAN } from '../data/ore';
 import { nf } from '../lib/metrics';
 import { version as APP_VERSION } from '../../package.json';
 
-export type Part = 'toir' | 'plan' | 'ops' | 'onto' | 'mem';
-export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses' | 'ontology' | 'memory';
+export type Part = 'toir' | 'plan' | 'ops' | 'onto' | 'mem' | 'plan2';
+export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses' | 'ontology' | 'memory' | 'cascade' | 'pmonth' | 'pshift';
 
 export const PARTS: { id: Part; num: string; label: string }[] = [
   { id: 'toir', num: '2.1', label: 'Предиктивный ТОиР' },
@@ -12,6 +12,7 @@ export const PARTS: { id: Part; num: string; label: string }[] = [
   { id: 'ops', num: '2.3', label: 'Оперативное управление' },
   { id: 'onto', num: '2.4', label: 'Онтология mine-to-mill' },
   { id: 'mem', num: '2.5', label: 'Память компании' },
+  { id: 'plan2', num: '2.6', label: 'Планирование (Alastri)' },
 ];
 
 type TabDef = { id: Tab; label: string; count?: number; group: string };
@@ -39,9 +40,14 @@ const ONTO_TABS: TabDef[] = [
 const MEM_TABS: TabDef[] = [
   { id: 'memory', label: 'Память компании', group: 'Знания' },
 ];
-const GROUPS: Record<Part, string[]> = { toir: ['Эксплуатация'], plan: ['Планирование', 'Анализ'], ops: ['Исполнение', 'Контур'], onto: ['Знания'], mem: ['Знания'] };
-export const ALL_TABS: TabDef[] = [...TOIR_TABS, ...PLAN_TABS, ...OPS_TABS, ...ONTO_TABS, ...MEM_TABS];
-const TABS_OF: Record<Part, TabDef[]> = { toir: TOIR_TABS, plan: PLAN_TABS, ops: OPS_TABS, onto: ONTO_TABS, mem: MEM_TABS };
+const PLAN2_TABS: TabDef[] = [
+  { id: 'cascade', label: 'Каскад планов', group: 'Каскад' },
+  { id: 'pmonth', label: 'Месячный план', group: 'Каскад' },
+  { id: 'pshift', label: 'Смена и наряд', group: 'Исполнение' },
+];
+const GROUPS: Record<Part, string[]> = { toir: ['Эксплуатация'], plan: ['Планирование', 'Анализ'], ops: ['Исполнение', 'Контур'], onto: ['Знания'], mem: ['Знания'], plan2: ['Каскад', 'Исполнение'] };
+export const ALL_TABS: TabDef[] = [...TOIR_TABS, ...PLAN_TABS, ...OPS_TABS, ...ONTO_TABS, ...MEM_TABS, ...PLAN2_TABS];
+const TABS_OF: Record<Part, TabDef[]> = { toir: TOIR_TABS, plan: PLAN_TABS, ops: OPS_TABS, onto: ONTO_TABS, mem: MEM_TABS, plan2: PLAN2_TABS };
 
 const ico = (children: ReactNode) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>
@@ -61,6 +67,9 @@ const ICONS: Record<string, ReactNode> = {
   losses: ico(<><path d="M4 7h16M7 12h10M10 17h4" /><path d="M18 12v6" /></>),
   ontology: ico(<><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v6M12 13l-7 4M12 13l7 4" /></>),
   memory: ico(<><path d="M4 6c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2z" /><path d="M4 6v6c0 1.1 3.6 2 8 2s8-.9 8-2V6" /><path d="M4 12v6c0 1.1 3.6 2 8 2s8-.9 8-2v-6" /></>),
+  cascade: ico(<><path d="M4 5h16M7 9h10M10 13h4M4 17h6M14 17h6" /></>),
+  pmonth: ico(<><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M7 14h3M12 14h3M7 17h3" /></>),
+  pshift: ico(<><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>),
 };
 
 function Clock() {

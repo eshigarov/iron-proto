@@ -5,14 +5,15 @@ import { PlanMonth, PlanPit, PlanFact, PlanScenarios, PlanBlend } from './screen
 import { OpsDispatch, OpsFlow, OpsLosses } from './screens/Ops';
 import OntologyScreen from './screens/Ontology';
 import MemoryScreen from './screens/Memory';
+import { PlanCascade, PlanMonth2, PlanShift } from './screens/Planning';
 
-const ALL: Tab[] = ['overview', 'fleet', 'risks', 'ppr', 'plan', 'pit3d', 'fact', 'scenarios', 'blend', 'dispatch', 'flow', 'losses', 'ontology', 'memory'];
-const DEFAULT_TAB: Record<Part, Tab> = { toir: 'overview', plan: 'plan', ops: 'dispatch', onto: 'ontology', mem: 'memory' };
+const ALL: Tab[] = ['overview', 'fleet', 'risks', 'ppr', 'plan', 'pit3d', 'fact', 'scenarios', 'blend', 'dispatch', 'flow', 'losses', 'ontology', 'memory', 'cascade', 'pmonth', 'pshift'];
+const DEFAULT_TAB: Record<Part, Tab> = { toir: 'overview', plan: 'plan', ops: 'dispatch', onto: 'ontology', mem: 'memory', plan2: 'cascade' };
 
 export default function App() {
   const [part, setPart] = useState<Part>(() => {
     const p = new URLSearchParams(window.location.search).get('part');
-    return p === 'plan' || p === 'ops' || p === 'onto' || p === 'mem' ? (p as Part) : 'toir';
+    return p === 'plan' || p === 'ops' || p === 'onto' || p === 'mem' || p === 'plan2' ? (p as Part) : 'toir';
   });
   const [tab, setTab] = useState<Tab>(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
@@ -61,6 +62,13 @@ export default function App() {
           )}
           {part === 'onto' && <OntologyScreen />}
           {part === 'mem' && <MemoryScreen />}
+          {part === 'plan2' && (
+            <>
+              {tab === 'cascade' && <PlanCascade onGo={(t) => goTab(t)} />}
+              {tab === 'pmonth' && <PlanMonth2 />}
+              {tab === 'pshift' && <PlanShift />}
+            </>
+          )}
         </main>
         <Footer />
       </div>
