@@ -1,6 +1,7 @@
 import raw from './memory.json';
+import { CLASSES, RELS } from './ontology';
 
-// Память компании железорудного контура: 322 записи (семантика + эпизоды) за 01–28.08.2026.
+// Память компании железорудного контура: 1813 записей (семантика + эпизоды) за 01–28.08.2026.
 // Сгенерировано scripts/build-memory.mjs; здесь — представление в форме, которую ждёт MemoryTree.
 
 export type MemTopic = 'plan' | 'ogr' | 'geo' | 'quality' | 'crush' | 'mill' | 'trans' | 'toir' | 'rules' | 'kpi' | 'bvr';
@@ -45,24 +46,68 @@ const D = raw as unknown as {
 export const MEMORY_START = D.meta.start;
 export const MEMORY_END = D.meta.end;
 
-export const MONTHS: { at: string; label: string }[] = [
-  { at: '2026-08-01', label: 'август' },
-];
+export const MONTHS: { at: string; label: string }[] = [{ at: '2026-08-01', label: 'август' }];
+
+// ─── семантика: класс онтологии становится узлом-агрегатом, записи висят на нём ───
+// между классами — те же связи, что в онтологии (RELS), это даёт граф, а не звезду.
+const SEM = D.nodes.filter((n) => n.scope !== 'epi');
+const entityOf = (cls: string) => D.nodes.find((x) => x.id === 'e:' + cls);
+const hubByClass = new Map<string, string>();
+const hubNodes: MemNode[] = [];
+for (const n of SEM) {
+  if (!n.cls || hubByClass.has(n.cls)) continue;
+  const ent = entityOf(n.cls);
+  if (ent) {
+    hubByClass.set(n.cls, ent.id);
+    continue;
+  }
+  const hid = 'c:' + n.cls;
+  hubByClass.set(n.cls, hid);
+  const c = CLASSES.find((x) => x.id === n.cls);
+  hubNodes.push({
+    id: hid, label: c?.label ?? n.cls, topic: n.topic as MemTopic, parent: 'root',
+    at: MEMORY_START, kind: 'сущность',
+    note: (c ? (c.note ?? '') : n.label) + (c?.attrs ? ' · атрибуты: ' + c.attrs : ''),
+    src: 'Онтология · 2.4', links: [], scope: 'sem', cls: n.cls,
+  });
+}
+
+const CLS_NB = new Map<string, Set<string>>();
+for (const r of RELS) {
+  if (!CLS_NB.has(r.s)) CLS_NB.set(r.s, new Set());
+  if (!CLS_NB.has(r.t)) CLS_NB.set(r.t, new Set());
+  CLS_NB.get(r.s)!.add(r.t);
+  CLS_NB.get(r.t)!.add(r.s);
+}
 
 export const MEMORY_NODES: MemNode[] = [
   { id: 'root', label: 'Компания · mine-to-mill', topic: 'kpi' as MemTopic, at: MEMORY_START, kind: 'корень',
     note: 'Память железорудного контура: разведка → добыча → БВР → транспорт → дробление → измельчение и обогащение → качество и продукция.', src: 'Прототип · 2.5', links: [] },
-  ...D.nodes.map((n) => ({
-    id: n.id, label: n.label, topic: n.topic as MemTopic,
-    parent: (() => {
-      if (n.id.startsWith('d:plan:')) return 'root';
+  ...D.nodes.map((n) => {
+    const sem = n.scope !== 'epi';
+    let parent = 'root';
+    if (sem) {
+      const hid = n.cls ? hubByClass.get(n.cls) : undefined;
+      if (hid && hid !== n.id) parent = hid;
+    } else if (!n.id.startsWith('d:plan:')) {
       const m = /^d:[a-z]+:(\d+)/.exec(n.id);
-      return m ? 'd:plan:' + m[1] : 'root';
-    })(),
-    at: n.at,
-    kind: n.kind as MemNode['kind'], note: n.note, src: n.src, links: n.links, cls: n.cls,
-    scope: (n.scope === 'epi' ? 'epi' : 'sem') as MemScope,
-  })),
+      if (m) parent = 'd:plan:' + m[1];
+    }
+    let links = n.links;
+    if (sem && n.cls) {
+      const hid = hubByClass.get(n.cls);
+      const extra = [...(CLS_NB.get(n.cls) ?? [])]
+        .map((c) => hubByClass.get(c))
+        .filter((x): x is string => !!x && x !== hid);
+      links = [...new Set([...links, ...extra])];
+    }
+    return {
+      id: n.id, label: n.label, topic: n.topic as MemTopic, parent, at: n.at,
+      kind: n.kind as MemNode['kind'], note: n.note, src: n.src, links, cls: n.cls,
+      scope: (sem ? 'sem' : 'epi') as MemScope,
+    };
+  }),
+  ...hubNodes,
 ];
 
 export const dayMs = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));

@@ -118,7 +118,7 @@ for (let d = 0; d < DAYS; d++) {
   add({ id: 'd:bvr:' + d, label: 'Взрыв · блок ' + Math.round(blk.x) + ',' + Math.round(blk.y) + ' · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'bvr', at: date, note: 'Массовый взрыв, окно ≈7 ч; объём БВР ' + f(tDay * 0.32) + ' тыс. т (синтез по плану).', src: 'Синтез по плану · 2.2', cls: 'blast_event', links: [planId] });
 
   // Рейсы автосамосвалов — 8 в сутки
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 14; k++) {
     const exc = excNames[(d + k) % excNames.length];
     const trip = add({ id: 'd:trip:' + d + ':' + k, label: 'Рейс · автосамосвал №' + (100 + ((d * 13 + k * 7) % 60)) + ' · ' + exc, kind: 'событие', scope: 'epi', topic: 'trans', at: date, note: 'Руда · 55 т · плечо ' + f(2.2 + ((k + d) % 5) * 0.3) + ' км · цикл ' + (17 + ((d + k) % 5)) + ' мин (синтез).', src: 'Синтез по плану · 2.3', cls: 'truck_trip', links: [planId] });
   }
@@ -134,6 +134,18 @@ for (let d = 0; d < DAYS; d++) {
   // Пробы руды — 3 в сутки
   for (let k = 0; k < 3; k++) {
     add({ id: 'd:smp:' + d + ':' + k, label: 'Проба руды · Fe ' + f(32.6 + hash('s' + d + k) * 1.8, 2) + ' % · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'quality', at: date, note: 'Смена ' + (1 + (k % 2)) + '; Fe маг ' + f(28.4 + hash('m' + d + k) * 1.2, 2) + ' %; влажность 7,8 % (синтез).', src: 'Синтез по плану · 2.3', cls: 'sample', links: [planId] });
+  }
+
+  // Фабрика: КСМД, обогащение, хвосты, конвейер, склад, отвал, бурение, погрузка
+  add({ id: 'd:ksmd:' + d, label: 'КСМД · переработка ' + f(kkdOut) + ' тыс. т · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'crush', at: date, note: 'Замкнутый цикл с грохотом; возврат ≈1,19× (синтез).', src: 'Синтез по плану · 2.3', cls: 'ksmd', links: [planId] });
+  add({ id: 'd:conv:' + d, label: 'Конвейер · ' + f(kkdOut) + ' тыс. т · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'crush', at: date, note: 'Транспорт дроблёной руды на склад и в мельницы (синтез).', src: 'Синтез по плану · 2.3', cls: 'conveyor', links: [planId] });
+  add({ id: 'd:enr:' + d, label: 'Обогащение · извлечение ' + f(78 + hash('en' + d) * 3, 1) + ' % · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'mill', at: date, note: 'Магнитная сепарация; Fe концентрата ' + f(66.2 + hash('ec' + d) * 0.6, 2) + ' % (синтез).', src: 'Синтез по плану · 2.3', cls: 'enrichment', links: [planId] });
+  add({ id: 'd:tail:' + d, label: 'Хвосты · ' + f(kkdOut * 0.46) + ' тыс. т · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'mill', at: date, note: 'Fe в хвостах ' + f(9.4 + hash('tl' + d) * 1.2, 2) + ' % (синтез).', src: 'Синтез по плану · 2.3', cls: 'tailings', links: [planId] });
+  add({ id: 'd:stock:' + d, label: 'Склад руды · остаток ' + f(8 + hash('st' + d) * 9) + ' тыс. т · ' + ddmm(date), kind: 'факт', scope: 'epi', topic: 'quality', at: date, note: 'Усреднительный склад; Fe склада ' + f(33.2 + hash('sf' + d) * 0.6, 2) + ' % (синтез).', src: 'Синтез по плану · 2.3', cls: 'ore_stock', links: [planId] });
+  add({ id: 'd:dmp:' + d, label: 'Вскрыша на отвал · ' + f(tDay * 0.32) + ' тыс. т · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'ogr', at: date, note: 'Секция отвала; плечо 3,4 км (синтез).', src: 'Синтез по плану · 2.3', cls: 'waste_dump', links: [planId] });
+  add({ id: 'd:drl:' + d, label: 'Бурение · ' + (38 + (d % 9)) + ' скважин · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'bvr', at: date, note: 'Буровой станок; глубина 12…15 м; заряд ВВ ' + f(tDay * 0.3) + ' т (синтез).', src: 'Синтез по плану · 2.2', cls: 'blast_hole', links: [planId] });
+  for (let sh = 1; sh <= 2; sh++) {
+    add({ id: 'd:load:' + d + ':' + sh, label: 'Погрузка · смена ' + sh + ' · ' + ddmm(date), kind: 'событие', scope: 'epi', topic: 'ogr', at: date, note: 'Ковшей ' + (58 + (d % 11) + sh * 2) + '; ЭКГ ' + Math.min(excs.length, 3 + (d % 4)) + ' (синтез).', src: 'Синтез по плану · 2.3', cls: 'loading', links: [planId] });
   }
 
   // Диспетчеризация и KPI
@@ -161,7 +173,7 @@ for (let d = 0; d < DAYS; d++) {
 
 // ── 5. Блоки (выборка) ──
 let k = 0;
-for (let i = 0; i < blocks.length; i += 5) {
+for (let i = 0; i < blocks.length; i += 2) {
   const b = blocks[i];
   add({ id: 'b:' + i, label: 'Блок ' + Math.round(b.x) + ',' + Math.round(b.y) + ' · гор. ' + b.z0 + '…' + b.z1 + ' м', kind: 'факт', scope: 'epi', topic: 'geo', at: dstr(Math.min(DAYS - 1, Math.floor(b.st))), note: 'Fe ' + f(b.fe, 2) + ' % · ' + f(b.v) + ' м³ · ' + f((b.v * RHO) / 1000) + ' тыс. т · ' + b.exc + ' · сутки ' + (Math.floor(b.st) + 1) + '.', src: 'Блочная модель · Micromine', cls: 'geo_block' });
   k++;
