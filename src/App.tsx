@@ -4,14 +4,15 @@ import { ToirOverview, ToirFleet, ToirRisks, ToirPpr } from './screens/Toir';
 import { PlanMonth, PlanPit, PlanFact, PlanScenarios, PlanBlend } from './screens/Plan';
 import { OpsDispatch, OpsFlow, OpsLosses } from './screens/Ops';
 import OntologyScreen from './screens/Ontology';
+import MemoryScreen from './screens/Memory';
 
-const ALL: Tab[] = ['overview', 'fleet', 'risks', 'ppr', 'plan', 'pit3d', 'fact', 'scenarios', 'blend', 'dispatch', 'flow', 'losses', 'ontology'];
-const DEFAULT_TAB: Record<Part, Tab> = { toir: 'overview', plan: 'plan', ops: 'dispatch', onto: 'ontology' };
+const ALL: Tab[] = ['overview', 'fleet', 'risks', 'ppr', 'plan', 'pit3d', 'fact', 'scenarios', 'blend', 'dispatch', 'flow', 'losses', 'ontology', 'memory'];
+const DEFAULT_TAB: Record<Part, Tab> = { toir: 'overview', plan: 'plan', ops: 'dispatch', onto: 'ontology', mem: 'memory' };
 
 export default function App() {
   const [part, setPart] = useState<Part>(() => {
     const p = new URLSearchParams(window.location.search).get('part');
-    return p === 'plan' || p === 'ops' || p === 'onto' ? (p as Part) : 'toir';
+    return p === 'plan' || p === 'ops' || p === 'onto' || p === 'mem' ? (p as Part) : 'toir';
   });
   const [tab, setTab] = useState<Tab>(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
@@ -59,6 +60,7 @@ export default function App() {
             </>
           )}
           {part === 'onto' && <OntologyScreen />}
+          {part === 'mem' && <MemoryScreen />}
         </main>
         <Footer />
       </div>

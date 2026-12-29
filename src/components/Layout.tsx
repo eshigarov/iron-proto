@@ -3,14 +3,15 @@ import { ASSETS, FLEET_TOTAL, META, PLAN } from '../data/ore';
 import { nf } from '../lib/metrics';
 import { version as APP_VERSION } from '../../package.json';
 
-export type Part = 'toir' | 'plan' | 'ops' | 'onto';
-export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses' | 'ontology';
+export type Part = 'toir' | 'plan' | 'ops' | 'onto' | 'mem';
+export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses' | 'ontology' | 'memory';
 
 export const PARTS: { id: Part; num: string; label: string }[] = [
   { id: 'toir', num: '2.1', label: 'Предиктивный ТОиР' },
   { id: 'plan', num: '2.2', label: 'Планирование горных работ' },
   { id: 'ops', num: '2.3', label: 'Оперативное управление' },
   { id: 'onto', num: '2.4', label: 'Онтология mine-to-mill' },
+  { id: 'mem', num: '2.5', label: 'Память компании' },
 ];
 
 type TabDef = { id: Tab; label: string; count?: number; group: string };
@@ -35,9 +36,12 @@ const OPS_TABS: TabDef[] = [
 const ONTO_TABS: TabDef[] = [
   { id: 'ontology', label: 'Онтология mine-to-mill', group: 'Знания' },
 ];
-const GROUPS: Record<Part, string[]> = { toir: ['Эксплуатация'], plan: ['Планирование', 'Анализ'], ops: ['Исполнение', 'Контур'], onto: ['Знания'] };
-export const ALL_TABS: TabDef[] = [...TOIR_TABS, ...PLAN_TABS, ...OPS_TABS, ...ONTO_TABS];
-const TABS_OF: Record<Part, TabDef[]> = { toir: TOIR_TABS, plan: PLAN_TABS, ops: OPS_TABS, onto: ONTO_TABS };
+const MEM_TABS: TabDef[] = [
+  { id: 'memory', label: 'Память компании', group: 'Знания' },
+];
+const GROUPS: Record<Part, string[]> = { toir: ['Эксплуатация'], plan: ['Планирование', 'Анализ'], ops: ['Исполнение', 'Контур'], onto: ['Знания'], mem: ['Знания'] };
+export const ALL_TABS: TabDef[] = [...TOIR_TABS, ...PLAN_TABS, ...OPS_TABS, ...ONTO_TABS, ...MEM_TABS];
+const TABS_OF: Record<Part, TabDef[]> = { toir: TOIR_TABS, plan: PLAN_TABS, ops: OPS_TABS, onto: ONTO_TABS, mem: MEM_TABS };
 
 const ico = (children: ReactNode) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>
@@ -56,6 +60,7 @@ const ICONS: Record<string, ReactNode> = {
   blend: ico(<><path d="M4 8h16M4 12h10M4 16h6" /><path d="M17 15l3 3-3 3" /></>),
   losses: ico(<><path d="M4 7h16M7 12h10M10 17h4" /><path d="M18 12v6" /></>),
   ontology: ico(<><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v6M12 13l-7 4M12 13l7 4" /></>),
+  memory: ico(<><path d="M4 6c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2z" /><path d="M4 6v6c0 1.1 3.6 2 8 2s8-.9 8-2V6" /><path d="M4 12v6c0 1.1 3.6 2 8 2s8-.9 8-2v-6" /></>),
 };
 
 function Clock() {
