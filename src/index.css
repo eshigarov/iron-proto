@@ -392,3 +392,10 @@ body {
 .btn-xs { padding: 4px 9px; font-size: 11px; }
 .btn-ghost { background: transparent; color: var(--color-ink); border-color: var(--color-line); }
 .btn-ghost:hover { border-color: var(--color-ink); background: transparent; }
+
+@theme {
+  --color-paper2: #faf8f4;
+}
+.chip.acc { color: var(--color-acidink); border-color: rgba(255,90,31,.35); background: rgba(255,90,31,.08); }
+.chip.dim { color: var(--color-dim); border-color: var(--color-line); background: #fff; }
+
