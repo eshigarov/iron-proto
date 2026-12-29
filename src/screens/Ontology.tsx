@@ -1,0 +1,161 @@
+import { useMemo, useState } from 'react';
+import { Card, Kpi } from '../components/ui';
+import { PageHead } from '../components/Layout';
+import OntologyMap from '../components/OntologyMap';
+import OntologyTree from '../components/OntologyTree';
+import OntologyLanes from '../components/OntologyLanes';
+import Ontology3D from '../components/Ontology3D';
+import { CLASSES, RELS, LANES, STANDARDS, COVERAGE } from '../data/ontology';
+
+type View = 'map' | 'tree' | 'lanes' | '3d';
+const VIEWS: [View, string][] = [['map', 'карта'], ['tree', 'дерево'], ['lanes', 'слои'], ['3d', '3D']];
+const COV_LABEL: Record<string, string> = { real: 'реальные данные', plan: 'план', model: 'модель' };
+
+export default function OntologyScreen() {
+  const [view, setView] = useState<View>('map');
+  const [tab, setTab] = useState<'' | 'std'>('');
+  const [sel, setSel] = useState<string | null>(null);
+
+  const degree = useMemo(() => {
+    const m = new Map<string, number>();
+    RELS.forEach((r) => { m.set(r.s, (m.get(r.s) ?? 0) + 1); m.set(r.t, (m.get(r.t) ?? 0) + 1); });
+    return m;
+  }, []);
+  const nodes = useMemo(() => CLASSES.map((c) => ({ id: c.id, label: c.label, lane: c.lane, weight: Math.min(6, 1 + (degree.get(c.id) ?? 0)) })), [degree]);
+  const links = useMemo(() => RELS.map((r) => ({ s: r.s, t: r.t, rel: r.rel })), []);
+  const byId = useMemo(() => new Map(CLASSES.map((c) => [c.id, c])), []);
+  const cur = sel ? byId.get(sel) ?? null : null;
+  const curOut = sel ? RELS.filter((r) => r.s === sel) : [];
+  const curIn = sel ? RELS.filter((r) => r.t === sel) : [];
+
+  return (
+    <div>
+      <PageHead compact eyebrow="2.4 · Онтология mine-to-mill · железорудный контур"
+        title="Онтология: от разведки до выхода продукции из фабрики"
+        lead="131 класс · 12 слоёв: разведка и геология → горные работы → БВР → транспорт → дробление → измельчение и обогащение → качество и продукция; плюс надёжность и ТОиР, планирование, данные, люди. Связи показывают, что чем управляет и что из чего получается." />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-3 mb-3">
+        <Kpi label="Классов" value={String(CLASSES.length)} formula="12 слоёв цепочки" />
+        <Kpi label="Связей" value={String(RELS.length)} formula="иерархия, потоки, отказ, управление" />
+        <Kpi label="Слоёв" value={String(LANES.length)} formula="разведка → продукция" tone="acid" />
+        <Kpi label="Стандартов" value={String(STANDARDS.length)} formula="ISO · ISA-95 · JORC · ГКЗ" />
+      </div>
+
+      <div className="card pad">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="mono">онтология mine-to-mill · {CLASSES.length} классов · {RELS.length} связей · {LANES.length} слоёв</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex" style={{ border: '1px solid #c9c4b9' }}>
+              {VIEWS.map(([k, l]) => (
+                <button key={k} type="button" style={{ padding: '5px 10px', fontSize: 10, background: view === k && !tab ? 'var(--color-acid)' : 'transparent', color: view === k && !tab ? '#140800' : '#8d8a83' }}
+                  onClick={() => { setTab(''); setView(k); }}>{l}</button>
+              ))}
+            </div>
+            <div className="flex" style={{ border: '1px solid #c9c4b9' }}>
+              <button type="button" style={{ padding: '5px 10px', fontSize: 10, background: tab === 'std' ? 'var(--color-acid)' : 'transparent', color: tab === 'std' ? '#140800' : '#8d8a83' }}
+                onClick={() => setTab(tab === 'std' ? '' : 'std')}>Стандарты</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: cur && !tab ? 'minmax(0,1fr) 320px' : 'minmax(0,1fr)' }}>
+          <div style={{ minWidth: 0 }}>
+            {!tab && view === 'map' && <OntologyMap classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} chain={[1, 2, 3, 4, 5, 6, 7]} support={[8, 9, 10, 11]} core={[0]} />}
+            {!tab && view === 'tree' && <OntologyTree classes={CLASSES} rels={RELS} sel={sel} onSelect={(id) => setSel(id)} />}
+            {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
+            {!tab && view === '3d' && <Ontology3D nodes={nodes} links={links} lanes={LANES} sel={sel} onSelect={setSel} />}
+            {tab === 'std' && (
+              <div>
+                <div className="card pad" style={{ marginBottom: 12 }}>
+                  <p className="mono mb-2">на чём стоит модель · {STANDARDS.length} стандартов</p>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table className="t" style={{ fontSize: 12, width: '100%' }}>
+                      <thead><tr><th style={{ textAlign: 'left' }}>Стандарт</th><th style={{ textAlign: 'left' }}>Что задаёт</th><th style={{ textAlign: 'left' }}>Область</th><th style={{ textAlign: 'left' }}>Что взяли в модель</th><th /></tr></thead>
+                      <tbody>
+                        {STANDARDS.map((s) => (
+                          <tr key={s.id}>
+                            <td><b>{s.id}</b></td>
+                            <td className="small">{s.what}</td>
+                            <td className="small muted">{s.scope}</td>
+                            <td className="small">{s.ours}</td>
+                            <td className="small">{s.url ? <a href={s.url} target="_blank" rel="noreferrer">источник ↗</a> : '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div className="card pad">
+                  <p className="mono mb-2">контур контроля · что уже есть в прототипе</p>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table className="t" style={{ fontSize: 12, width: '100%' }}>
+                      <thead><tr><th style={{ textAlign: 'left' }}>Слой</th><th style={{ textAlign: 'left' }}>Классов</th><th style={{ textAlign: 'left' }}>Состояние</th><th style={{ textAlign: 'left' }}>Что есть</th></tr></thead>
+                      <tbody>
+                        {COVERAGE.map((c) => (
+                          <tr key={c.lane}>
+                            <td><b>{LANES[c.lane]}</b></td>
+                            <td className="mono">{CLASSES.filter((x) => x.lane === c.lane).length}</td>
+                            <td>{COV_LABEL[c.state]}</td>
+                            <td className="small muted">{c.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {cur && !tab && (
+            <div style={{ minWidth: 0 }}>
+              <div className="card pad">
+                <div className="mono muted small">{LANES[cur.lane]}</div>
+                <div style={{ fontSize: 17, fontWeight: 600, margin: '4px 0 6px' }}>{cur.label}</div>
+                <p className="small muted" style={{ marginBottom: 8 }}>{cur.note}</p>
+                <div className="flex flex-col gap-1.5" style={{ fontSize: 12 }}>
+                  <div className="flex justify-between gap-2 border-b border-line pb-1"><span className="muted">id</span><span className="mono">{cur.id}</span></div>
+                  {cur.attrs && <div className="flex justify-between gap-2 border-b border-line pb-1"><span className="muted">атрибуты</span><span className="mono text-right">{cur.attrs}</span></div>}
+                  {cur.std && <div className="flex justify-between gap-2 border-b border-line pb-1"><span className="muted">стандарт</span><span className="mono text-right">{cur.std}</span></div>}
+                </div>
+                <div className="mono small muted" style={{ margin: '10px 0 4px' }}>исходящие · {curOut.length}</div>
+                <div className="flex flex-col gap-1">
+                  {curOut.map((r, i) => (
+                    <button key={i} type="button" className="small" style={{ textAlign: 'left' }} onClick={() => setSel(r.t)}>
+                      <span className="muted">{r.rel} →</span> {byId.get(r.t)?.label ?? r.t}
+                    </button>
+                  ))}
+                </div>
+                <div className="mono small muted" style={{ margin: '10px 0 4px' }}>входящие · {curIn.length}</div>
+                <div className="flex flex-col gap-1">
+                  {curIn.map((r, i) => (
+                    <button key={i} type="button" className="small" style={{ textAlign: 'left' }} onClick={() => setSel(r.s)}>
+                      {byId.get(r.s)?.label ?? r.s} <span className="muted">→ {r.rel}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {!tab && (
+        <Card className="mt-3" title="Контур контроля по слоям" pad={false}>
+          <div style={{ overflowX: 'auto' }}>
+            <div className="trow" style={{ gridTemplateColumns: '240px 70px 150px 1fr', fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-mute)', textTransform: 'uppercase' }}>
+              <span>слой</span><span>классов</span><span>состояние</span><span>что есть в прототипе</span>
+            </div>
+            {COVERAGE.map((c) => (
+              <div key={c.lane} className="trow" style={{ gridTemplateColumns: '240px 70px 150px 1fr' }}>
+                <b>{LANES[c.lane]}</b>
+                <span className="mono">{CLASSES.filter((x) => x.lane === c.lane).length}</span>
+                <span className="small" style={{ color: c.state === 'real' ? 'var(--ok)' : c.state === 'plan' ? '#2f6fed' : 'var(--color-mute)' }}>{COV_LABEL[c.state]}</span>
+                <span className="small muted">{c.note}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}

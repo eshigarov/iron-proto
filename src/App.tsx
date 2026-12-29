@@ -3,14 +3,15 @@ import { Footer, Sidebar, TopBar, useMenuCollapsed, type Part, type Tab } from '
 import { ToirOverview, ToirFleet, ToirRisks, ToirPpr } from './screens/Toir';
 import { PlanMonth, PlanPit, PlanFact, PlanScenarios, PlanBlend } from './screens/Plan';
 import { OpsDispatch, OpsFlow, OpsLosses } from './screens/Ops';
+import OntologyScreen from './screens/Ontology';
 
-const ALL: Tab[] = ['overview', 'fleet', 'risks', 'ppr', 'plan', 'pit3d', 'fact', 'scenarios', 'blend', 'dispatch', 'flow', 'losses'];
-const DEFAULT_TAB: Record<Part, Tab> = { toir: 'overview', plan: 'plan', ops: 'dispatch' };
+const ALL: Tab[] = ['overview', 'fleet', 'risks', 'ppr', 'plan', 'pit3d', 'fact', 'scenarios', 'blend', 'dispatch', 'flow', 'losses', 'ontology'];
+const DEFAULT_TAB: Record<Part, Tab> = { toir: 'overview', plan: 'plan', ops: 'dispatch', onto: 'ontology' };
 
 export default function App() {
   const [part, setPart] = useState<Part>(() => {
     const p = new URLSearchParams(window.location.search).get('part');
-    return p === 'plan' || p === 'ops' ? (p as Part) : 'toir';
+    return p === 'plan' || p === 'ops' || p === 'onto' ? (p as Part) : 'toir';
   });
   const [tab, setTab] = useState<Tab>(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
@@ -57,6 +58,7 @@ export default function App() {
               {tab === 'losses' && <OpsLosses />}
             </>
           )}
+          {part === 'onto' && <OntologyScreen />}
         </main>
         <Footer />
       </div>

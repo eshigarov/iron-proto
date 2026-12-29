@@ -384,3 +384,11 @@ body {
   .side { display: flex; }
   .mnav { display: none; }
 }
+
+/* shims для портированных компонентов онтологии (rca-v2) */
+.small { font-size: 12px; }
+.muted { color: var(--color-mute); }
+.pad { padding: 12px; }
+.btn-xs { padding: 4px 9px; font-size: 11px; }
+.btn-ghost { background: transparent; color: var(--color-ink); border-color: var(--color-line); }
+.btn-ghost:hover { border-color: var(--color-ink); background: transparent; }

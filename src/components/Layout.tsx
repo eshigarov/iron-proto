@@ -2,13 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ASSETS, FLEET_TOTAL, META, PLAN } from '../data/ore';
 import { nf } from '../lib/metrics';
 
-export type Part = 'toir' | 'plan' | 'ops';
-export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses';
+export type Part = 'toir' | 'plan' | 'ops' | 'onto';
+export type Tab = 'overview' | 'fleet' | 'risks' | 'ppr' | 'plan' | 'pit3d' | 'fact' | 'scenarios' | 'blend' | 'dispatch' | 'flow' | 'losses' | 'ontology';
 
 export const PARTS: { id: Part; num: string; label: string }[] = [
   { id: 'toir', num: '2.1', label: 'Предиктивный ТОиР' },
   { id: 'plan', num: '2.2', label: 'Планирование горных работ' },
   { id: 'ops', num: '2.3', label: 'Оперативное управление' },
+  { id: 'onto', num: '2.4', label: 'Онтология mine-to-mill' },
 ];
 
 type TabDef = { id: Tab; label: string; count?: number; group: string };
@@ -30,9 +31,12 @@ const OPS_TABS: TabDef[] = [
   { id: 'flow', label: 'Цепочка и баланс', group: 'Контур' },
   { id: 'losses', label: 'Узкие места и потери', group: 'Контур' },
 ];
-const GROUPS: Record<Part, string[]> = { toir: ['Эксплуатация'], plan: ['Планирование', 'Анализ'], ops: ['Исполнение', 'Контур'] };
-export const ALL_TABS: TabDef[] = [...TOIR_TABS, ...PLAN_TABS, ...OPS_TABS];
-const TABS_OF: Record<Part, TabDef[]> = { toir: TOIR_TABS, plan: PLAN_TABS, ops: OPS_TABS };
+const ONTO_TABS: TabDef[] = [
+  { id: 'ontology', label: 'Онтология mine-to-mill', group: 'Знания' },
+];
+const GROUPS: Record<Part, string[]> = { toir: ['Эксплуатация'], plan: ['Планирование', 'Анализ'], ops: ['Исполнение', 'Контур'], onto: ['Знания'] };
+export const ALL_TABS: TabDef[] = [...TOIR_TABS, ...PLAN_TABS, ...OPS_TABS, ...ONTO_TABS];
+const TABS_OF: Record<Part, TabDef[]> = { toir: TOIR_TABS, plan: PLAN_TABS, ops: OPS_TABS, onto: ONTO_TABS };
 
 const ico = (children: ReactNode) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>
@@ -50,6 +54,7 @@ const ICONS: Record<string, ReactNode> = {
   flow: ico(<><circle cx="5" cy="12" r="2.4" /><circle cx="12" cy="12" r="2.4" /><circle cx="19" cy="12" r="2.4" /><path d="M7.4 12h2.2M14.4 12h2.2" /></>),
   blend: ico(<><path d="M4 8h16M4 12h10M4 16h6" /><path d="M17 15l3 3-3 3" /></>),
   losses: ico(<><path d="M4 7h16M7 12h10M10 17h4" /><path d="M18 12v6" /></>),
+  ontology: ico(<><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v6M12 13l-7 4M12 13l7 4" /></>),
 };
 
 function Clock() {
@@ -89,7 +94,7 @@ export function Sidebar({ part, onPart, tab, onTab, collapsed, onToggle }: { par
           {PARTS.map((p) => (
             <button key={p.id} type="button" className={'partbtn' + (part === p.id ? ' on' : '')} style={{ width: collapsed ? '100%' : undefined, justifyContent: collapsed ? 'center' : undefined }}
               onClick={() => onPart(p.id)} title={p.label}>
-              <span className="side-ico">{ICONS[p.id === 'toir' ? 'risks' : p.id === 'plan' ? 'plan' : 'dispatch']}</span>
+              <span className="side-ico">{ICONS[p.id === 'toir' ? 'risks' : p.id === 'plan' ? 'plan' : p.id === 'onto' ? 'ontology' : 'dispatch']}</span>
               {!collapsed && <span className="side-lbl">{p.num} · {p.label}</span>}
             </button>
           ))}
