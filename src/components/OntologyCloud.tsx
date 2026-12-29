@@ -198,7 +198,7 @@ export default function OntologyCloud({ classes, groups, isA, rels, sel, onSelec
         </svg>
 
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
-          <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view" onClick={() => setZoom(1)} style={{ padding: "2px 7px" }}>↺</button>
+          <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view" onClick={() => { setZoom(1); setHover(null); onSelect(null); }} style={{ padding: "2px 7px" }}>↺</button>
           <button type="button" className="btn btn-ghost btn-xs" title="подписи: все / при наведении"
             onClick={() => setLabels((v) => !v)}
             style={{ padding: "2px 8px", background: labels ? "#fff1e8" : "transparent", color: labels ? "#b8410c" : "#57534c" }}>Aa</button>

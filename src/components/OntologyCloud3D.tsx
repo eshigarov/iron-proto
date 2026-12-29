@@ -310,7 +310,7 @@ export default function OntologyCloud3D({ classes, groups, isA, rels, sel, onSel
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "3px 4px", borderRadius: 10, background: "rgba(250,250,249,0.9)", border: "1px solid #d8d4cb" }}>
             <button type="button" className="btn btn-ghost btn-xs" title="сбросить вид" aria-label="reset view"
-              onClick={() => { yaw.current = 0.6; pitch.current = 0.32; zoom.current = 1; draw(); }} style={{ padding: "2px 7px" }}>↺</button>
+              onClick={() => { yaw.current = 0.6; pitch.current = 0.32; zoom.current = 1; hover.current = null; onSelect(null); draw(); }} style={{ padding: "2px 7px" }}>↺</button>
             <button type="button" className="btn btn-ghost btn-xs" title="подписи: все / при наведении"
               onClick={() => { showLabels.current = !showLabels.current; setUi((u) => ({ ...u, labels: showLabels.current })); draw(); }}
               style={{ padding: "2px 8px", background: ui.labels ? "#fff1e8" : "transparent", color: ui.labels ? "#b8410c" : "#57534c" }}>Aa</button>
