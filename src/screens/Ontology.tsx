@@ -37,6 +37,34 @@ export default function OntologyScreen() {
   const curOut = sel ? RELS.filter((r) => r.s === sel) : [];
   const curIn = sel ? RELS.filter((r) => r.t === sel) : [];
 
+  // ── выбранная ветвь таксономии (группа) ──
+  const groupById = useMemo(() => new Map(GROUPS.map((g) => [g.id, g])), []);
+  const grp = sel ? groupById.get(sel) ?? null : null;
+  const kidsOf = useMemo(() => {
+    const m = new Map<string, string[]>();
+    const push = (p: string, c: string) => { if (!m.has(p)) m.set(p, []); m.get(p)!.push(c); };
+    GROUPS.forEach((g) => { if (g.parent) push(g.parent, g.id); });
+    Object.entries(IS_A).forEach(([c, par]) => push(par, c));
+    return m;
+  }, []);
+  const grpClasses = useMemo(() => {
+    if (!grp) return [] as typeof CLASSES;
+    const out: typeof CLASSES = [];
+    const seen = new Set<string>();
+    const walk = (id: string) => {
+      for (const k of kidsOf.get(id) ?? []) {
+        if (groupById.has(k)) walk(k);
+        else { const c = byId.get(k); if (c && !seen.has(k)) { seen.add(k); out.push(c); } }
+      }
+    };
+    walk(grp.id);
+    return out;
+  }, [grp, kidsOf, byId, groupById]);
+  const grpIds = useMemo(() => new Set(grpClasses.map((c) => c.id)), [grpClasses]);
+  const grpOut = useMemo(() => RELS.filter((r) => grpIds.has(r.s) && !grpIds.has(r.t)), [grpIds]);
+  const grpIn = useMemo(() => RELS.filter((r) => grpIds.has(r.t) && !grpIds.has(r.s)), [grpIds]);
+  const parentLabel = grp?.parent ? (groupById.get(grp.parent)?.label ?? byId.get(grp.parent)?.label ?? grp.parent) : '';
+
   return (
     <div>
       <PageHead compact eyebrow="2.4 · Онтология mine-to-mill · железорудный контур"
@@ -66,12 +94,12 @@ export default function OntologyScreen() {
           </div>
         </div>
 
-        <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: cur && !tab ? 'minmax(0,1fr) 320px' : 'minmax(0,1fr)' }}>
+        <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: (cur || grp) && !tab ? 'minmax(0,1fr) 320px' : 'minmax(0,1fr)' }}>
           <div style={{ minWidth: 0 }}>
             {!tab && view === 'map' && <OntologyMap classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} chain={[1, 2, 3, 4, 5, 6, 7]} support={[8, 9, 10, 11]} core={[0]} />}
             {!tab && view === 'tree' && <OntologyClassTree classes={CLASSES} groups={GROUPS} isA={IS_A} sel={sel} onSelect={(id) => setSel(id)} />}
             {!tab && view === 'lanes' && <OntologyLanes classes={CLASSES} rels={RELS} lanes={LANES} sel={sel} onSelect={(id) => setSel(id)} />}
-            {!tab && view === '3d' && <Ontology3D nodes={nodes} links={taxLinks} rels={links} rootId="entity" lanes={LANES} sel={sel} onSelect={(id) => { if (!id || id === 'entity' || IS_A[id]) setSel(id); }} />}
+            {!tab && view === '3d' && <Ontology3D nodes={nodes} links={taxLinks} rels={links} rootId="entity" lanes={LANES} sel={sel} onSelect={setSel} />}
             {tab === 'std' && (
               <div>
                 <div className="card pad" style={{ marginBottom: 12 }}>
@@ -139,6 +167,48 @@ export default function OntologyScreen() {
                   {curIn.map((r, i) => (
                     <button key={i} type="button" className="small" style={{ textAlign: 'left' }} onClick={() => setSel(r.s)}>
                       {byId.get(r.s)?.label ?? r.s} <span className="muted">→ {r.rel}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {grp && !tab && (
+            <div style={{ minWidth: 0 }}>
+              <div className="card pad">
+                <div className="mono muted small">ветвь таксономии · {grpClasses.length} классов</div>
+                <div style={{ fontSize: 17, fontWeight: 600, margin: '4px 0 6px' }}>{grp.label}</div>
+                <p className="small muted" style={{ marginBottom: 8 }}>{grp.note}</p>
+                <div className="flex flex-col gap-1.5" style={{ fontSize: 12 }}>
+                  <div className="flex justify-between gap-2 border-b border-line pb-1"><span className="muted">id</span><span className="mono">{grp.id}</span></div>
+                  {grp.std && <div className="flex justify-between gap-2 border-b border-line pb-1"><span className="muted">стандарт</span><span className="mono text-right">{grp.std}</span></div>}
+                  {grp.parent && (
+                    <div className="flex justify-between gap-2 border-b border-line pb-1">
+                      <span className="muted">входит в</span>
+                      <button type="button" className="small" style={{ textAlign: 'right' }} onClick={() => setSel(grp.parent!)}>{parentLabel}</button>
+                    </div>
+                  )}
+                </div>
+                <div className="mono small muted" style={{ margin: '10px 0 4px' }}>классы ветви · {grpClasses.length}</div>
+                <div className="flex flex-col gap-1" style={{ maxHeight: 240, overflowY: 'auto' }}>
+                  {grpClasses.map((c) => (
+                    <button key={c.id} type="button" className="small" style={{ textAlign: 'left' }} onClick={() => setSel(c.id)}>{c.label}</button>
+                  ))}
+                </div>
+                <div className="mono small muted" style={{ margin: '10px 0 4px' }}>связи наружу · {grpOut.length}</div>
+                <div className="flex flex-col gap-1" style={{ maxHeight: 180, overflowY: 'auto' }}>
+                  {grpOut.slice(0, 60).map((r, i) => (
+                    <button key={i} type="button" className="small" style={{ textAlign: 'left' }} onClick={() => setSel(r.t)}>
+                      <span className="muted">{byId.get(r.s)?.label ?? r.s}: {r.rel} →</span> {byId.get(r.t)?.label ?? r.t}
+                    </button>
+                  ))}
+                </div>
+                <div className="mono small muted" style={{ margin: '10px 0 4px' }}>связи внутрь · {grpIn.length}</div>
+                <div className="flex flex-col gap-1" style={{ maxHeight: 180, overflowY: 'auto' }}>
+                  {grpIn.slice(0, 60).map((r, i) => (
+                    <button key={i} type="button" className="small" style={{ textAlign: 'left' }} onClick={() => setSel(r.s)}>
+                      {byId.get(r.s)?.label ?? r.s} <span className="muted">→ {r.rel}: {byId.get(r.t)?.label ?? r.t}</span>
                     </button>
                   ))}
                 </div>

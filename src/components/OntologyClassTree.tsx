@@ -98,8 +98,8 @@ export default function OntologyClassTree({ classes, groups, isA, sel, onSelect 
           return (
             <div key={r.id}
               role="button" tabIndex={0}
-              onClick={() => { if (c) onSelect(r.id); if (ks.length) toggle(r.id); }}
-              onKeyDown={(e) => { if (e.key === 'Enter') { if (c) onSelect(r.id); if (ks.length) toggle(r.id); } }}
+              onClick={() => { onSelect(r.id); if (ks.length) toggle(r.id); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { onSelect(r.id); if (ks.length) toggle(r.id); } }}
               title={c ? (c.note ?? '') : g?.std ?? ''}
               style={{
                 display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer',
